@@ -1,0 +1,206 @@
+# Evidencias de NEXO
+
+Cada tema necesita implementación y prueba. Este archivo no es una calificación.
+
+## Módulo 3 · Gestores de paquetes
+
+Archivo y símbolo: `package.json` (`scripts.typecheck`, `scripts.dev`, `dependencies.zod`)
+Prueba o captura: Ejecución de `npm install` y `npm run typecheck` sin errores desde la raíz del proyecto.
+Qué aprendí: A gestionar dependencias compartidas en un monorepo local y centralizar scripts de verificación estática y desarrollo para asegurar reproducibilidad.
+Pendiente: Configurar scripts de pruebas automatizadas (`npm test`) y construcción de producción al integrar `apps/web`.
+
+## Módulo 4 · Primer proyecto React y Vite
+
+Archivo y símbolo: `labs/vite/src/main.tsx`, `labs/vite/src/App.tsx` (`App`), `labs/vite/src/TarjetaHeroe.tsx` (`TarjetaHeroe`)
+Prueba o captura: Servidor local levantado con `npm run dev` en `localhost:5173` renderizando el catálogo de héroes.
+Qué aprendí: A estructurar una interfaz en React separando el componente contenedor (`App`) del componente presentacional (`TarjetaHeroe`) mediante `props` tipadas en TSX.
+Pendiente: Migrar el laboratorio hacia `apps/web` en Next.js cuando se aborden meta-frameworks.
+
+## Módulo 3 · TypeScript profundizado
+
+Archivo y símbolo: `packages/dominio/estado.ts` (`EstadoCarga<T>`, `HeroeSchema`, `CatalogoRespuestaSchema`)
+Prueba o captura: `npm run typecheck` aprobado y rechazo controlado cuando la respuesta de red no cumple el esquema esperado (ej. `coste` como string).
+Qué aprendí: A eliminar estados imposibles en la UI mediante uniones discriminadas (`estado: "cargando" | "error" | "listo"`) y a validar datos externos no confiables en tiempo de ejecución con Zod (`safeParse`).
+Pendiente: Extender los esquemas de validación Zod para los endpoints de escritura (`POST`/`PUT`) y sesiones de la API v2.
+
+## Módulo 3 · Funciones flecha y anónimas
+
+Archivo y símbolo: `packages/dominio/filtrar.ts` (`filtrarHeroes`), `labs/vite/src/App.tsx` (`visibles`)
+Prueba o captura: Búsqueda de `"BRUMA"` muestra únicamente a Bruma; cadena vacía retorna el catálogo completo; texto inexistente devuelve arreglo vacío.
+Qué aprendí: A extraer lógica de negocio como funciones puras usando callbacks anónimos en `.filter()` y calcular listas filtradas como estado derivado durante el render sin duplicar estados.
+Pendiente: Añadir filtros combinados por rol y facción compartibles por URL en la aplicación principal.
+
+## Módulo 3 · Recorrer arrays y objetos
+
+Archivo y símbolo: `packages/dominio/resumir.ts` (`resumirEquipo`)
+Prueba o captura: Equipo vacío devuelve `{ coste: 0, potencia: 0, roles: [] }`; equipo de 3 héroes devuelve `coste: 90`, `potencia: 211` y `roles` sin duplicados.
+Qué aprendí: A agregar colecciones con `.reduce()` partiendo de un acumulador seguro en `0`, calcular promedios redondeados con `Math.round()` y deduplicar propiedades proyectadas combinando `.map()` y `new Set()`.
+Pendiente: Validar el resumen del equipo contra el presupuesto y roles requeridos de una misión seleccionada.
+
+## Módulo 3 · Spread y rest
+
+Archivo y símbolo: `packages/dominio/reclutar.ts` (`reclutar`, `sumarCreditos`)
+Prueba o captura: Intentar reclutar un quinto héroe o uno con `id` repetido retorna el arreglo original sin cambios; `sumarCreditos(20, 30, 40)` retorna `90`.
+Qué aprendí: A actualizar arreglos de forma inmutable con el operador spread (`[...equipo, heroe]`) para no romper la detección de cambios de React, y a recibir argumentos variables como arreglo mediante parámetros rest (`...costes`).
+Pendiente: Conectar la transición completa del equipo (añadir, quitar y limpiar) a un reducer centralizado.
+
+## Módulo 3 · JavaScript moderno
+
+Archivo y símbolo: `packages/dominio/etiqueta.ts` (`etiquetaMision`)
+Prueba o captura: `etiquetaMision()` devuelve `"Sin misión"` y `100`; `etiquetaMision({ nombre: "", presupuesto: 0 })` conserva `""` y `0`.
+Qué aprendí: A usar encadenamiento opcional (`?.`) junto con coalescencia nula (`??`) para asignar valores por defecto solo ante `null` o `undefined`, evitando sobrescribir valores falsy válidos como `0` o cadenas vacías como haría el operador `||`.
+Pendiente: Aplicar estos operadores al formatear respuestas parciales de misiones provenientes de la API v2.
+
+## Módulo 3 · Funciones síncronas y asíncronas
+
+Archivo y símbolo: `packages/dominio/cargar.ts` (`cargarJSON`)
+Prueba o captura: Respuesta HTTP `200` devuelve el JSON tipado; respuesta `404` rechaza la promesa con error HTTP; `AbortSignal` cancela la petición en vuelo.
+Qué aprendí: A encapsular `fetch` con `async/await` y genéricos `<T>`, verificando explícitamente `!response.ok` (ya que `fetch` no rechaza en errores HTTP 4xx/5xx) y propagando `AbortSignal` para cancelar descargas obsoletas.
+Pendiente: Extraer su consumo desde `App.tsx` hacia el custom hook `useCatalogo` y extender el cliente para peticiones autenticadas con token Bearer.
+
+## Módulo 4 · Hooks desde cero
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · Gestión de estado global
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · Formatos de intercambio
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 4 · Componentes UI modernos
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 3 · Tooling y flujo de desarrollo
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 3 · Testing frontend
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 4 · Meta-frameworks
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 4 · Arquitecturas de rendering
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · Servicios web
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · REST API
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · Autenticación y autorización
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · Formularios complejos
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · APIs type-safe
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 5 · GraphQL
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 4 · Reactividad y signals
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 6 · WebAssembly
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 6 · Performance web
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 6 · Desarrollo asistido por IA
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 6 · CI/CD y DevOps
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 6 · Despliegue en producción
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
+
+## Módulo 6 · Profesionalización frontend
+
+Archivo y símbolo:
+Prueba o captura:
+Qué aprendí:
+Pendiente:
