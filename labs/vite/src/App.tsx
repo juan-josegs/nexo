@@ -1,45 +1,21 @@
-import { useEffect, useState } from "react";
+import { useReducer, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { CatalogoRespuestaSchema, type EstadoCarga } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./TarjetaHeroe";
-import { reclutar } from "../../../packages/dominio/reclutar";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
-import { cargarJSON } from "../../../packages/dominio/cargar";
+import { equipoReducer } from "../../../packages/dominio/equipo";
+import { useCatalogo } from "./useCatalogo";
 
 export function App() {
-  const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
-  const [intento, setIntento] = useState(0);
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  const [equipo, dispatch] = useReducer(equipoReducer, []);
   const [busqueda, setBusqueda] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
-    setCarga({ estado: "cargando" });
-
-    const url = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
-
-    (async () => {
-      try {
-        const datos = await cargarJSON<unknown>(url, controller.signal);
-        const resultado = CatalogoRespuestaSchema.safeParse(datos);
-        if (!resultado.success) {
-          throw new Error("Catálogo inválido: los datos no cumplen el esquema");
-        }
-        setCarga({ estado: "listo", datos: resultado.data.heroes });
-      } catch (e) {
-        if (!controller.signal.aborted) {
-          setCarga({ estado: "error", mensaje: String(e) });
-        }
-      }
-    })();
-
-    return () => controller.abort();
-  }, [intento]);
+  const url = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
+  const { carga, reintentar } = useCatalogo(url);
 
   const reclutarHeroe = (heroe: Heroe) => {
-    setEquipo((actual) => reclutar(actual, heroe));
+    dispatch({ tipo: "reclutar", heroe });
   };
 
   const visibles = carga.estado === "listo" ? filtrarHeroes(carga.datos, busqueda) : [];
@@ -58,7 +34,7 @@ export function App() {
       ) : carga.estado === "error" ? (
         <div role="alert">
           <p>{carga.mensaje}</p>
-          <button onClick={() => setIntento((n) => n + 1)}>Reintentar</button>
+          <button onClick={reintentar}>Reintentar</button>
         </div>
       ) : (
         <>
@@ -70,10 +46,20 @@ export function App() {
             onChange={(e) => setBusqueda(e.target.value)}
           />
           {equipo.length > 0 && (
-            <p>
-              Equipo ({equipo.length}): coste total {resumen.coste} · potencia {resumen.potencia} · roles:{" "}
-              {resumen.roles.join(", ")}
-            </p>
+            <section>
+              <p>
+                Equipo ({equipo.length}): coste total {resumen.coste} · potencia {resumen.potencia} · roles:{" "}
+                {resumen.roles.join(", ")}
+              </p>
+              <ul>
+                {equipo.map((h) => (
+                  <li key={h.id}>
+                    {h.nombre} <button onClick={() => dispatch({ tipo: "quitar", id: h.id })}>Quitar</button>
+                  </li>
+                ))}
+              </ul>
+              <button onClick={() => dispatch({ tipo: "limpiar" })}>Limpiar equipo</button>
+            </section>
           )}
           <p>
             Misión: {mision.nombre} · Presupuesto: {mision.presupuesto} créditos

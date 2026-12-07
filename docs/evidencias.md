@@ -60,10 +60,10 @@ Pendiente: Extraer su consumo desde `App.tsx` hacia el custom hook `useCatalogo`
 
 ## Módulo 4 · Hooks desde cero
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/vite/src/useCatalogo.ts` (`useCatalogo`), `packages/dominio/equipo.ts` (`equipoReducer`, `AccionEquipo`), `labs/vite/src/App.tsx` (`App`)
+Prueba o captura: `npm run typecheck` aprobado; bloqueo de URL en DevTools muestra error y botón Reintentar recupera el catálogo sin recargar; solicitud abortada en Red muestra `(canceled)` al desmontar/reiniciar efecto; reclutar, quitar y limpiar equipo funcionan vía `useReducer`.
+Qué aprendí: A encapsular efectos secundarios de red, validación Zod, reintentos y limpieza con `AbortController` dentro de un custom hook reutilizable, y a centralizar transiciones de estado complejas en un reducer puro tipado con uniones discriminadas.
+Pendiente: Elevar el estado del equipo a un contexto global (`Context` + `useReducer`) en el Paso 10 para evitar prop drilling entre componentes.
 
 ## Módulo 5 · Gestión de estado global
 
