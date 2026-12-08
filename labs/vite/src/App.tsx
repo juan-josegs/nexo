@@ -7,6 +7,7 @@ import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { equipoReducer, type Accion } from "../../../packages/dominio/equipoReducer";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { useCatalogo } from "./useCatalogo";
+import { EstadoCatalogo } from "./EstadoCatalogo";
 
 interface EquipoContextValor {
   ids: number[];
@@ -21,7 +22,17 @@ function useEquipo() {
   return ctx;
 }
 
-function VistaCatalogo({ heroes }: { heroes: Heroe[] }) {
+function VistaCatalogo({
+  estado,
+  heroes,
+  error,
+  onReintentar,
+}: {
+  estado: "cargando" | "error" | "listo";
+  heroes: Heroe[];
+  error?: string;
+  onReintentar: () => void;
+}) {
   const { dispatch } = useEquipo();
 
   const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("nombre") ?? "");
@@ -55,11 +66,22 @@ function VistaCatalogo({ heroes }: { heroes: Heroe[] }) {
         </select>
         <a href={enlace}>Compartir filtros</a>
       </div>
-      <div className="catalogo">
-        {visibles.map((heroe) => (
-          <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={(h) => dispatch({ tipo: "añadir", id: h.id })} />
-        ))}
-      </div>
+
+      <EstadoCatalogo
+        estado={estado}
+        heroes={visibles}
+        error={error}
+        onReintentar={onReintentar}
+        onSeleccionar={(id) => dispatch({ tipo: "añadir", id })}
+      />
+
+      {estado === "listo" && visibles.length > 0 && (
+        <div className="catalogo">
+          {visibles.map((heroe) => (
+            <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={(h) => dispatch({ tipo: "añadir", id: h.id })} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -102,6 +124,9 @@ export function App() {
   const url = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
   const { carga, reintentar } = useCatalogo(url);
 
+  const heroes = carga.estado === "listo" ? carga.datos : [];
+  const error = carga.estado === "error" ? carga.mensaje : undefined;
+
   return (
     <EquipoContext.Provider value={{ ids, dispatch }}>
       <main>
@@ -110,19 +135,8 @@ export function App() {
           <h1>NEXO</h1>
           <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         </header>
-        {carga.estado === "cargando" ? (
-          <p role="status">Buscando héroes…</p>
-        ) : carga.estado === "error" ? (
-          <div role="alert">
-            <p>{carga.mensaje}</p>
-            <button onClick={reintentar}>Reintentar</button>
-          </div>
-        ) : (
-          <>
-            <VistaFormacion heroes={carga.datos} />
-            <VistaCatalogo heroes={carga.datos} />
-          </>
-        )}
+        {carga.estado === "listo" && <VistaFormacion heroes={heroes} />}
+        <VistaCatalogo estado={carga.estado} heroes={heroes} error={error} onReintentar={reintentar} />
       </main>
     </EquipoContext.Provider>
   );

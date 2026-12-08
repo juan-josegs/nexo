@@ -74,17 +74,17 @@ Pendiente: Reutilizar este patrón en `apps/web`.
 
 ## Módulo 5 · Formatos de intercambio
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/filtros.ts` (`serializarFiltros`), `labs/vite/src/App.tsx` (`VistaCatalogo`)
+Prueba o captura: Pruebas de navegador aprobadas; `npm run typecheck` sin errores; al abrir `<a href={enlace}>Compartir filtros</a>` en otra pestaña con caracteres especiales (`ñ`, espacios, `&`) y rol seleccionado, la vista restaura los filtros desde `window.location.search`.
+Qué aprendí: A serializar y deserializar parámetros en la query string mediante `URLSearchParams` garantizando codificación segura de caracteres especiales y URLs compartibles.
+Pendiente: Continuar con los componentes de interfaz y flujo del taller.
 
 ## Módulo 4 · Componentes UI modernos
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/vite/src/EstadoCatalogo.tsx` (`EstadoCatalogo`), `labs/vite/src/App.tsx` (`VistaCatalogo`)
+Prueba o captura: Pruebas automáticas superadas; `npm run typecheck` sin errores; verificados en navegador los estados `cargando` (`role="status"`), `error` (`role="alert"` y botón `Reintentar`), lista vacía («Sin héroes») y selección de héroe con ratón y teclado.
+Qué aprendí: A encapsular estados de carga, error, vacío y selección en un componente UI reutilizable y accesible con atributos ARIA y botones nativos navegables por teclado.
+Pendiente: Continuar con el módulo de Tooling y flujo de desarrollo (paso 13).
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
