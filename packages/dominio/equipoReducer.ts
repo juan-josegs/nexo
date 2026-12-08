@@ -1,4 +1,7 @@
-export type Accion = { tipo: "añadir"; id: number } | { tipo: "retirar"; id: number } | { tipo: "vaciar" };
+export type Accion =
+  | { tipo: "añadir"; id: number }
+  | { tipo: "retirar"; id: number }
+  | { tipo: "vaciar" };
 
 export function equipoReducer(estado: number[], accion: Accion): number[] {
   switch (accion.tipo) {

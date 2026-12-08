@@ -1,4 +1,7 @@
-export async function cargarJSON<T>(url: string, signal?: AbortSignal): Promise<T> {
+export async function cargarJSON<T>(
+  url: string,
+  signal?: AbortSignal,
+): Promise<T> {
   const response = await fetch(url, { signal });
 
   if (!response.ok) {

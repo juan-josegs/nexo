@@ -1,9 +1,9 @@
 # Instalación de NEXO
 
 Gestor elegido: npm
-Motivo: 
-El proyecto base ya viene con esta configuración de manera predeterminada 
-y esto facilita su desarrollo sin hacer cambios extra, además 
+Motivo:
+El proyecto base ya viene con esta configuración de manera predeterminada
+y esto facilita su desarrollo sin hacer cambios extra, además
 viene integrado con Node.js.
 
 Instalación reproducible con npm: npm ci

@@ -1,34 +1,42 @@
 import { useEffect, useState } from "react";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-import { CatalogoRespuestaSchema, EstadoCarga } from "../../../packages/dominio/estado";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
+export type EstadoCarga<T> =
+  | { estado: "cargando" }
+  | { estado: "listo"; datos: T }
+  | { estado: "error"; mensaje: string };
+
 export function useCatalogo(url: string) {
-  const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
+  const [carga, setCarga] = useState<EstadoCarga<Heroe[]>>({
+    estado: "cargando",
+  });
   const [intento, setIntento] = useState(0);
+
   useEffect(() => {
     const controller = new AbortController();
-    setCarga({ estado: "cargando" });
 
     (async () => {
       try {
-        const datos = await cargarJSON<unknown>(url, controller.signal);
-        const resultado = CatalogoRespuestaSchema.safeParse(datos);
-        if (!resultado.success) {
-          throw new Error("Catálogo inválido: los datos no cumplen el esquema");
-        }
-        setCarga({ estado: "listo", datos: resultado.data.heroes });
-      } catch (e) {
-        if (!controller.signal.aborted) {
-          setCarga({ estado: "error", mensaje: String(e) });
-        }
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const datos = (await res.json()) as Heroe[];
+        setCarga({ estado: "listo", datos });
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return;
+        setCarga({
+          estado: "error",
+          mensaje: err instanceof Error ? err.message : "Error desconocido",
+        });
       }
     })();
 
     return () => controller.abort();
   }, [url, intento]);
 
-  const reintentar = () => setIntento((n) => n + 1);
+  function reintentar() {
+    setCarga({ estado: "cargando" });
+    setIntento((n) => n + 1);
+  }
 
   return { carga, reintentar };
 }

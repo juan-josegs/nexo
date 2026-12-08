@@ -1,10 +1,19 @@
-import { createContext, useContext, useReducer, useState, type Dispatch } from "react";
+import {
+  createContext,
+  useContext,
+  useReducer,
+  useState,
+  type Dispatch,
+} from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
-import { equipoReducer, type Accion } from "../../../packages/dominio/equipoReducer";
+import {
+  equipoReducer,
+  type Accion,
+} from "../../../packages/dominio/equipoReducer";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { useCatalogo } from "./useCatalogo";
 import { EstadoCatalogo } from "./EstadoCatalogo";
@@ -18,7 +27,8 @@ const EquipoContext = createContext<EquipoContextValor | null>(null);
 
 function useEquipo() {
   const ctx = useContext(EquipoContext);
-  if (!ctx) throw new Error("useEquipo debe usarse dentro de EquipoContext.Provider");
+  if (!ctx)
+    throw new Error("useEquipo debe usarse dentro de EquipoContext.Provider");
   return ctx;
 }
 
@@ -35,11 +45,17 @@ function VistaCatalogo({
 }) {
   const { dispatch } = useEquipo();
 
-  const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("nombre") ?? "");
-  const [rol, setRol] = useState(() => new URLSearchParams(window.location.search).get("rol") ?? "");
+  const [busqueda, setBusqueda] = useState(
+    () => new URLSearchParams(window.location.search).get("nombre") ?? "",
+  );
+  const [rol, setRol] = useState(
+    () => new URLSearchParams(window.location.search).get("rol") ?? "",
+  );
 
   const porNombre = filtrarHeroes(heroes, busqueda);
-  const visibles = rol ? porNombre.filter((h) => h.rol.toLowerCase() === rol.toLowerCase()) : porNombre;
+  const visibles = rol
+    ? porNombre.filter((h) => h.rol.toLowerCase() === rol.toLowerCase())
+    : porNombre;
 
   const rolesDisponibles = Array.from(new Set(heroes.map((h) => h.rol)));
 
@@ -56,7 +72,11 @@ function VistaCatalogo({
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
-        <select aria-label="Filtrar por rol" value={rol} onChange={(e) => setRol(e.target.value)}>
+        <select
+          aria-label="Filtrar por rol"
+          value={rol}
+          onChange={(e) => setRol(e.target.value)}
+        >
           <option value="">Todos los roles</option>
           {rolesDisponibles.map((r) => (
             <option key={r} value={r}>
@@ -78,7 +98,11 @@ function VistaCatalogo({
       {estado === "listo" && visibles.length > 0 && (
         <div className="catalogo">
           {visibles.map((heroe) => (
-            <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={(h) => dispatch({ tipo: "añadir", id: h.id })} />
+            <TarjetaHeroe
+              key={heroe.id}
+              heroe={heroe}
+              onReclutar={(h) => dispatch({ tipo: "añadir", id: h.id })}
+            />
           ))}
         </div>
       )}
@@ -103,16 +127,22 @@ function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
       ) : (
         <>
           <p>
-            Coste total: {resumen.coste} · Potencia: {resumen.potencia} · Roles: {resumen.roles.join(", ")}
+            Coste total: {resumen.coste} · Potencia: {resumen.potencia} · Roles:{" "}
+            {resumen.roles.join(", ")}
           </p>
           <ul>
             {integrantes.map((h) => (
               <li key={h.id}>
-                {h.nombre} <button onClick={() => dispatch({ tipo: "retirar", id: h.id })}>Retirar</button>
+                {h.nombre}{" "}
+                <button onClick={() => dispatch({ tipo: "retirar", id: h.id })}>
+                  Retirar
+                </button>
               </li>
             ))}
           </ul>
-          <button onClick={() => dispatch({ tipo: "vaciar" })}>Vaciar formación</button>
+          <button onClick={() => dispatch({ tipo: "vaciar" })}>
+            Vaciar formación
+          </button>
         </>
       )}
     </section>
@@ -121,7 +151,9 @@ function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
 
 export function App() {
   const [ids, dispatch] = useReducer(equipoReducer, []);
-  const url = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
+  const url =
+    (import.meta.env.VITE_API_URL ||
+      "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
   const { carga, reintentar } = useCatalogo(url);
 
   const heroes = carga.estado === "listo" ? carga.datos : [];
@@ -136,7 +168,12 @@ export function App() {
           <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         </header>
         {carga.estado === "listo" && <VistaFormacion heroes={heroes} />}
-        <VistaCatalogo estado={carga.estado} heroes={heroes} error={error} onReintentar={reintentar} />
+        <VistaCatalogo
+          estado={carga.estado}
+          heroes={heroes}
+          error={error}
+          onReintentar={reintentar}
+        />
       </main>
     </EquipoContext.Provider>
   );
