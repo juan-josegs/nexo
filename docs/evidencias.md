@@ -95,24 +95,24 @@ Pendiente: Implementar pruebas unitarias de dominio y UI (paso 14).
 
 ## Módulo 3 · Testing frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `tests/dominio.test.ts`, `tests/ui.test.tsx` (pruebas unitarias y de componentes con Vitest y Testing Library)
+Prueba o captura: Ejecutado `npm test` (`vitest run`) validando lógica pura de dominio y renderizado/interacción de UI en verde.
+Qué aprendí: A probar lógica de negocio aislada y verificar comportamiento real de componentes desde el DOM sin depender de detalles internos.
+Pendiente: Ampliar cobertura con pruebas de integración y consumo de API en pasos posteriores.
 
 ## Módulo 4 · Meta-frameworks
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/components/EnlaceHeroe.tsx` (`rutaHeroe`, `EnlaceHeroe`), `apps/web/app/catalogo/page.tsx`, `apps/web/app/heroes/[id]/page.tsx`, `apps/web/app/loading.tsx`, `apps/web/app/error.tsx`, `apps/web/app/not-found.tsx`
+Prueba o captura: Levantado `npm run dev` en `apps/web`; comprobada navegación `/catalogo` -> `/heroes/73`, recarga directa (`F5`) y renderizado de `not-found.tsx` al ingresar a `/heroes/0`.
+Qué aprendí: A estructurar rutas dinámicas en Next.js App Router, validar parámetros asíncronos (`Promise`) con `notFound()` y manejar estados nativos de carga y error.
+Pendiente: Conectar la carga real de héroes desde la API en los pasos 16 y 17.
 
 ## Módulo 4 · Arquitecturas de rendering
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/catalogoServidor.ts` (`cargarCatalogoServidor`), `apps/web/app/catalogo/page.tsx` (`Catalogo`), `apps/web/components/FiltrosCatalogo.tsx` (`FiltrosCatalogo`)
+Prueba o captura: Ejecutado `npm run build` y `npm start` en `apps/web`; comprobado en `/catalogo` que el HTML inicial incluye los héroes obtenidos en servidor con `cache: "no-store"` y que el componente cliente filtra la lista sin recargar.
+Qué aprendí: A separar la obtención de datos en Server Components usando `fetch` sin caché (`no-store`) de la interactividad local en Client Components (`"use client"`).
+Pendiente: Implementar el cliente tipado completo de la API y los detalles de héroe en el paso 17.
 
 ## Módulo 5 · Servicios web
 
