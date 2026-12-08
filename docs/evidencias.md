@@ -67,10 +67,10 @@ Pendiente: Elevar el estado del equipo a un contexto global (`Context` + `useRed
 
 ## Módulo 5 · Gestión de estado global
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/equipoReducer.ts` (`equipoReducer`, `Accion`), `labs/vite/src/App.tsx` (`EquipoContext`, `VistaCatalogo`, `VistaFormacion`)
+Prueba o captura: Pruebas de navegador aprobadas; `npm run typecheck` sin errores; reclutar desde `VistaCatalogo` actualiza `VistaFormacion` derivando integrantes con `heroes.filter(h => ids.includes(h.id))` sin duplicar el catálogo en el Context.
+Qué aprendí: A combinar `useReducer` con React Context para compartir únicamente `ids` y `dispatch` entre las vistas de catálogo y formación sin duplicar datos remotos.
+Pendiente: Reutilizar este patrón en `apps/web`.
 
 ## Módulo 5 · Formatos de intercambio
 
