@@ -88,10 +88,10 @@ Pendiente: Continuar con el módulo de Tooling y flujo de desarrollo (paso 13).
 
 ## Módulo 3 · Tooling y flujo de desarrollo
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `package.json` (`scripts`), `eslint.config.js`, `.prettierrc`, `.prettierignore`, `tests/smoke.test.ts`
+Prueba o captura: Ejecutados `lint`, `format:check`, `typecheck`, `test` (`vitest run`) y `build` con salida limpia.
+Qué aprendí: A configurar gates locales de calidad (ESLint, Prettier, TypeScript y Vitest) encadenados en el build.
+Pendiente: Implementar pruebas unitarias de dominio y UI (paso 14).
 
 ## Módulo 3 · Testing frontend
 
