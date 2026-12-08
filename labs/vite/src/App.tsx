@@ -5,6 +5,7 @@ import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { etiquetaMision } from "../../../packages/dominio/etiqueta";
 import { equipoReducer, type Accion } from "../../../packages/dominio/equipoReducer";
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { useCatalogo } from "./useCatalogo";
 
 interface EquipoContextValor {
@@ -22,18 +23,38 @@ function useEquipo() {
 
 function VistaCatalogo({ heroes }: { heroes: Heroe[] }) {
   const { dispatch } = useEquipo();
-  const [busqueda, setBusqueda] = useState("");
-  const visibles = filtrarHeroes(heroes, busqueda);
+
+  const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("nombre") ?? "");
+  const [rol, setRol] = useState(() => new URLSearchParams(window.location.search).get("rol") ?? "");
+
+  const porNombre = filtrarHeroes(heroes, busqueda);
+  const visibles = rol ? porNombre.filter((h) => h.rol.toLowerCase() === rol.toLowerCase()) : porNombre;
+
+  const rolesDisponibles = Array.from(new Set(heroes.map((h) => h.rol)));
+
+  const consulta = serializarFiltros(busqueda, rol);
+  const enlace = `${window.location.pathname}?${consulta}`;
 
   return (
     <section>
       <h2>{visibles.length} héroes disponibles</h2>
-      <input
-        type="search"
-        placeholder="Buscar héroe por nombre..."
-        value={busqueda}
-        onChange={(e) => setBusqueda(e.target.value)}
-      />
+      <div>
+        <input
+          type="search"
+          placeholder="Buscar héroe por nombre..."
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+        <select aria-label="Filtrar por rol" value={rol} onChange={(e) => setRol(e.target.value)}>
+          <option value="">Todos los roles</option>
+          {rolesDisponibles.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
+        <a href={enlace}>Compartir filtros</a>
+      </div>
       <div className="catalogo">
         {visibles.map((heroe) => (
           <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={(h) => dispatch({ tipo: "añadir", id: h.id })} />
