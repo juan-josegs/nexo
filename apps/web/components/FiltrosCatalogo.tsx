@@ -1,13 +1,39 @@
-import { Pendiente } from "./Pendiente";
+"use client";
 
-// Búsqueda por nombre y filtro por rol. Es un componente cliente: agrega "use client"
-// cuando uses estado. Los filtros se guardan en la URL para poder compartirlos.
-export function FiltrosCatalogo() {
+import { useState } from "react";
+import { EnlaceHeroe } from "./EnlaceHeroe";
+
+type Heroe = {
+  id: number;
+  nombre: string;
+  rol?: string;
+};
+
+export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
+  const [busqueda, setBusqueda] = useState("");
+
+  const filtrados = heroes.filter((h) =>
+    h.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
+  );
+
   return (
-    <Pendiente pasos={[4, 11]} titulo="Búsqueda y filtros">
-      Usa filtrarHeroes (paso 4) sobre los héroes recibidos y serializarFiltros (paso 11) para
-      escribir nombre y rol en la URL. Al abrir un enlace compartido, lee los filtros con
-      useSearchParams.
-    </Pendiente>
+    <section>
+      <label htmlFor="filtro-nombre">Buscar héroe: </label>
+      <input
+        id="filtro-nombre"
+        type="search"
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+        placeholder="Nombre del héroe..."
+      />
+      <p>{filtrados.length} héroes mostrados</p>
+      <ul>
+        {filtrados.map((heroe) => (
+          <li key={heroe.id}>
+            <EnlaceHeroe heroe={heroe} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
