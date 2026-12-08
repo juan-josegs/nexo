@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pendiente } from "../../../components/Pendiente";
+import { obtenerHeroe } from "../../../lib/servicios";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-// Expediente de un héroe. La ruta debe funcionar al abrirla o recargarla directamente.
+type HeroeDetalle = {
+  id: number;
+  nombre: string;
+  rol?: string;
+  coste?: number;
+  retrato?: string;
+  avatar?: string;
+  estadisticas?: Record<string, number | string>;
+};
+
 export default async function ExpedienteHeroe({ params }: Props) {
   const { id } = await params;
   const idNumerico = Number(id);
@@ -15,16 +24,64 @@ export default async function ExpedienteHeroe({ params }: Props) {
     notFound();
   }
 
+  let heroe: HeroeDetalle;
+
+  try {
+    heroe = (await obtenerHeroe(idNumerico)) as HeroeDetalle;
+  } catch (error) {
+    const err = error as { status?: number };
+    if (err.status === 404) {
+      notFound();
+    }
+    throw error;
+  }
+
+  const imagen = heroe.retrato ?? heroe.avatar;
+  const entradasEstadisticas =
+    heroe.estadisticas && typeof heroe.estadisticas === "object"
+      ? Object.entries(heroe.estadisticas)
+      : [];
+
   return (
     <main className="pagina">
       <Link href="/catalogo">← Volver al catálogo</Link>
-      <h1>Expediente {idNumerico}</h1>
-      <Pendiente pasos={[17, 5]} titulo="Datos del héroe">
-        Consulta obtenerHeroe(Number(id)) (paso 17). Si el id no es válido o la
-        API responde 404, llama a notFound() de next/navigation y crea
-        app/heroes/[id]/not-found.tsx. Muestra retrato, rol, coste y las
-        estadísticas recorriendo el objeto (paso 5).
-      </Pendiente>
+      <p className="kicker">Expediente #{heroe.id}</p>
+      <h1>{heroe.nombre}</h1>
+
+      {imagen && (
+        <img
+          src={imagen}
+          alt={`Retrato de ${heroe.nombre}`}
+          width={180}
+          height={180}
+        />
+      )}
+
+      <ul>
+        {heroe.rol && (
+          <li>
+            <strong>Rol:</strong> {heroe.rol}
+          </li>
+        )}
+        {typeof heroe.coste === "number" && (
+          <li>
+            <strong>Coste:</strong> {heroe.coste}
+          </li>
+        )}
+      </ul>
+
+      {entradasEstadisticas.length > 0 && (
+        <section>
+          <h2>Estadísticas</h2>
+          <ul>
+            {entradasEstadisticas.map(([clave, valor]) => (
+              <li key={clave}>
+                <strong>{clave}:</strong> {String(valor)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }
