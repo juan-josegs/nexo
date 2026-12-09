@@ -211,3 +211,24 @@ Archivo y símbolo: `packages/estilos/primitivos.css` (`:root`) y `packages/esti
 Prueba o captura: Tokens semánticos enlazados con `var(--nexo-*)` sin valores literales y sobrescritura en `.tema-formacion` verificada en la plataforma.
 Qué aprendí: Separar los tokens primitivos (valores en bruto) de los semánticos (roles como `--color-acento` o `--color-foco`) desacopla los componentes de la paleta; gracias a la cascada de CSS, `.tema-formacion` redefine únicamente los tokens de acento a dorado sin duplicar selectores ni reglas en los componentes.
 Pendiente: Ninguno.
+
+## Paso 32 · Escalas tipográficas, espaciado y movimiento
+
+Archivo y símbolo: `packages/estilos/escalas.css` (`:root`).
+Prueba o captura: Escalas definidas con `rem`, `px`, `clamp()` y tiempos en `ms` aprobadas en la plataforma.
+Qué aprendí: Usar `rem` y `clamp()` permite que la tipografía y el espaciado escalen proporcionalmente cuando el usuario cambia el tamaño de fuente base del navegador, mientras que `px` mantiene consistentes los radios y bordes.
+Pendiente: Ninguno.
+
+## Paso 33 · Estilos base globales
+
+Archivo y símbolo: `packages/estilos/base.css` (`body`, `h1–h3`, `:focus-visible`, `.kicker`, `.boton-primario`, `.superficie`, `@media (prefers-reduced-motion: reduce)`), `labs/vite/src/main.tsx`, `labs/vite/src/App.tsx` y `labs/vite/src/TarjetaHeroe.tsx`.
+Prueba o captura: Hoja base sin valores literales aprobada en la plataforma; clases aplicadas en el laboratorio Vite y verificadas con `npm run dev` y emulación de movimiento reducido.
+Qué aprendí: Centralizar el reset, el foco visible y las utilidades base consumiendo únicamente tokens semánticos evita duplicar reglas por componente y garantiza accesibilidad de teclado y respeto a `prefers-reduced-motion`.
+Pendiente: Ninguno.
+
+## Paso 34 · Contraste comprobable de la paleta
+
+Archivo y símbolo: `packages/estilos/contraste.ts` (`luminancia`, `contraste`, `cumpleAA`) y `tests/contraste.test.ts`.
+Prueba o captura: Funciones aprobadas en la plataforma y suite ejecutada en verde con `npx vitest run tests/contraste.test.ts`.
+Qué aprendí: La fórmula de luminancia relativa de WCAG 2.2 exige linealizar cada canal sRGB antes de ponderarlo; además, como `--color-borde` (`#304243` sobre `#0c181a`) tiene un contraste de `1.71:1` (solo decorativo), los campos interactivos requieren `--color-borde-fuerte` para alcanzar el mínimo de `3:1` de contraste no textual.
+Pendiente: Ninguno.
