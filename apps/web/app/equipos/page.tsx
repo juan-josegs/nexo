@@ -1,18 +1,241 @@
-import { Pendiente } from "../../components/Pendiente";
+"use client";
 
-// Equipos y asignaciones guardados en la API. Requiere sesión: conviértelo en un
-// componente cliente (o usa uno dentro) que lea el token con useSesion().
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSesion } from "../../context/sesion";
+import {
+  actualizarEquipo,
+  eliminarAsignacion,
+  eliminarEquipo,
+  listarAsignaciones,
+  listarEquipos,
+} from "../../lib/operaciones";
+
+type Equipo = {
+  id: number;
+  nombre: string;
+  integrantes?: number[];
+};
+
+type Asignacion = {
+  id: number;
+  equipoId?: number;
+  equipo_id?: number;
+  misionId?: number;
+  mision_id?: number;
+};
+
 export default function MisEquipos() {
+  const { sesion } = useSesion();
+  const [equipos, setEquipos] = useState<Equipo[]>([]);
+  const [asignaciones, setAsignaciones] = useState<Asignacion[]>([]);
+  const [editandoId, setEditandoId] = useState<number | null>(null);
+  const [nuevoNombre, setNuevoNombre] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const cargarTodo = useCallback(async () => {
+    if (!sesion?.token) return;
+    setCargando(true);
+    setError(null);
+    try {
+      const [listaEq, listaAsig] = await Promise.all([
+        listarEquipos(sesion.token),
+        listarAsignaciones(sesion.token),
+      ]);
+      setEquipos(listaEq as Equipo[]);
+      setAsignaciones(listaAsig as Asignacion[]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Error al cargar equipos y asignaciones.",
+      );
+    } finally {
+      setCargando(false);
+    }
+  }, [sesion?.token]);
+
+  useEffect(() => {
+    if (sesion?.token) {
+      void cargarTodo();
+    }
+  }, [sesion?.token, cargarTodo]);
+
+  async function guardarEdicion(id: number) {
+    if (!sesion?.token) return;
+    const nombreLimpio = nuevoNombre.trim();
+    if (!nombreLimpio) {
+      setError("El nombre del equipo no puede estar vacío.");
+      return;
+    }
+
+    setCargando(true);
+    setError(null);
+    try {
+      await actualizarEquipo(sesion.token, id, { nombre: nombreLimpio });
+      setEditandoId(null);
+      setNuevoNombre("");
+      await cargarTodo();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo actualizar el equipo.",
+      );
+      setCargando(false);
+    }
+  }
+
+  async function borrarEquipo(id: number) {
+    if (!sesion?.token) return;
+    setCargando(true);
+    setError(null);
+    try {
+      await eliminarEquipo(sesion.token, id);
+      await cargarTodo();
+    } catch (err) {
+      const apiErr = err as Error & { status?: number };
+      if (apiErr.status === 409) {
+        setError(
+          "No se puede eliminar el equipo (409): elimina primero sus asignaciones activas.",
+        );
+      } else {
+        setError(apiErr.message || "Error al eliminar el equipo.");
+      }
+      setCargando(false);
+    }
+  }
+
+  async function borrarAsignacion(id: number) {
+    if (!sesion?.token) return;
+    setCargando(true);
+    setError(null);
+    try {
+      await eliminarAsignacion(sesion.token, id);
+      await cargarTodo();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error al eliminar la asignación.",
+      );
+      setCargando(false);
+    }
+  }
+
+  if (!sesion) {
+    return (
+      <main className="pagina">
+        <p className="kicker">Operaciones guardadas</p>
+        <h1>Mis equipos</h1>
+        <p>Debes iniciar sesión para gestionar tus equipos y asignaciones.</p>
+        <Link href="/ingresar">Ir a iniciar sesión</Link>
+      </main>
+    );
+  }
+
   return (
     <main className="pagina">
       <p className="kicker">Operaciones guardadas</p>
       <h1>Mis equipos</h1>
-      <Pendiente pasos={[18, 21, 26]} titulo="Equipos y asignaciones">
-        Sin sesión, enlaza a /ingresar. Con sesión, consulta listarEquipos y listarAsignaciones
-        (paso 18) y valida cada equipo (paso 21). Permite editar el nombre o los integrantes con
-        PATCH o PUT y eliminar con DELETE: un 204 termina sin leer JSON y un 409 pide eliminar
-        primero sus asignaciones. Después de cada cambio vuelve a consultar la API.
-      </Pendiente>
+
+      {cargando && <p role="status">Sincronizando con la API...</p>}
+
+      {error && (
+        <div role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => void cargarTodo()}
+            disabled={cargando}
+          >
+            Reintentar
+          </button>
+        </div>
+      )}
+
+      <section>
+        <h2>Equipos registrados ({equipos.length})</h2>
+        {equipos.length === 0 && !cargando ? (
+          <p>Aún no tienes equipos creados.</p>
+        ) : (
+          <ul>
+            {equipos.map((eq) => (
+              <li key={eq.id}>
+                {editandoId === eq.id ? (
+                  <>
+                    <input
+                      type="text"
+                      value={nuevoNombre}
+                      onChange={(e) => setNuevoNombre(e.target.value)}
+                      disabled={cargando}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void guardarEdicion(eq.id)}
+                      disabled={cargando}
+                    >
+                      Guardar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditandoId(null);
+                        setNuevoNombre("");
+                      }}
+                      disabled={cargando}
+                    >
+                      Cancelar
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <strong>{eq.nombre}</strong> (ID #{eq.id})
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditandoId(eq.id);
+                        setNuevoNombre(eq.nombre);
+                      }}
+                      disabled={cargando}
+                    >
+                      Editar nombre
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void borrarEquipo(eq.id)}
+                      disabled={cargando}
+                    >
+                      Eliminar
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2>Asignaciones ({asignaciones.length})</h2>
+        {asignaciones.length === 0 && !cargando ? (
+          <p>No hay asignaciones registradas.</p>
+        ) : (
+          <ul>
+            {asignaciones.map((asig) => (
+              <li key={asig.id}>
+                Asignación #{asig.id} · Equipo{" "}
+                {asig.equipoId ?? asig.equipo_id ?? "?"} → Misión{" "}
+                {asig.misionId ?? asig.mision_id ?? "?"}
+                <button
+                  type="button"
+                  onClick={() => void borrarAsignacion(asig.id)}
+                  disabled={cargando}
+                >
+                  Eliminar asignación
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }
