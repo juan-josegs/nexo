@@ -186,10 +186,10 @@ Pendiente: Ninguno.
 
 ## Módulo 6 · CI/CD y DevOps
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `.github/workflows/ci.yml` (`Calidad`, job `verificar`).
+Prueba o captura: Workflow activo en GitHub Actions sobre `push` y `pull_request` ejecutando en orden `npm ci`, `npm run lint`, `npm run typecheck`, `npm test -- --run`, `npm run build` y builds independientes de `apps/web` y `labs/signals`. Ejecución roja (fallo de lint deteniendo el pipeline antes del build): `https://github.com/juan-josegs/nexo/actions/runs/48224177534/job/148031616037`. Ejecución verde tras resolver el lint y configurar subproyectos: `https://github.com/juan-josegs/nexo/actions/runs/48228749494/job/148046944050`. Despliegue y protección de rama condicionados al status check `verificar`.
+Qué aprendí: A automatizar puertas de calidad en CI usando GitHub Actions sin `continue-on-error` para bloquear compilaciones o despliegues cuando fallan el linter, el chequeo de tipos de TypeScript o las pruebas unitarias de Vitest.
+Pendiente: Ninguno.
 
 ## Módulo 6 · Despliegue en producción
 
