@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useSesion } from "../../context/sesion";
 
 const API_NEXO =
@@ -26,6 +27,43 @@ export default function Coordinacion() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creada, setCreada] = useState<MisionCreada | null>(null);
+
+  if (!sesion) {
+    return (
+      <main className="pagina">
+        <p className="kicker">Vista de coordinación</p>
+        <h1>Publicar misión</h1>
+        <div role="alert" className="superficie">
+          <p>
+            Debes iniciar sesión con una cuenta coordinadora para acceder a esta
+            vista (401).
+          </p>
+          <Link href="/ingresar" className="boton-primario">
+            Ingresar
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (sesion.usuario.rol !== "coordinador") {
+    return (
+      <main className="pagina">
+        <p className="kicker">Vista de coordinación</p>
+        <h1>Publicar misión</h1>
+        <div role="alert" className="superficie">
+          <p>
+            Acceso denegado (403): tu cuenta tiene rol{" "}
+            <strong>{sesion.usuario.rol}</strong> y solo el rol{" "}
+            <strong>coordinador</strong> puede publicar misiones.
+          </p>
+          <Link href="/catalogo" className="boton-primario">
+            Volver al catálogo
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
