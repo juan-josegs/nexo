@@ -137,12 +137,17 @@ function VistaFormacion({
   );
 
   return (
-    <section>
+    <section className="superficie tema-formacion">
+      <p className="kicker">CUARTEL DE OPERACIONES</p>
       <h2>Formación ({integrantes.length} / 4)</h2>
       <p>
         Misión: {mision.nombre} · Presupuesto: {mision.presupuesto} créditos ·
         Motor potencia: <strong>{calculador.origen}</strong>{" "}
-        <button type="button" onClick={onAlternarFalloWasm}>
+        <button
+          type="button"
+          className="boton-primario"
+          onClick={onAlternarFalloWasm}
+        >
           {simularFalloWasm ? "Restaurar /potencia.wasm" : "Probar fallo WASM"}
         </button>
       </p>
@@ -158,13 +163,21 @@ function VistaFormacion({
             {integrantes.map((h) => (
               <li key={h.id}>
                 {h.nombre}{" "}
-                <button onClick={() => dispatch({ tipo: "retirar", id: h.id })}>
+                <button
+                  type="button"
+                  className="boton-primario"
+                  onClick={() => dispatch({ tipo: "retirar", id: h.id })}
+                >
                   Retirar
                 </button>
               </li>
             ))}
           </ul>
-          <button onClick={() => dispatch({ tipo: "vaciar" })}>
+          <button
+            type="button"
+            className="boton-primario"
+            onClick={() => dispatch({ tipo: "vaciar" })}
+          >
             Vaciar formación
           </button>
         </>
@@ -210,7 +223,7 @@ export function App() {
     <EquipoContext.Provider value={{ ids, dispatch }}>
       <main>
         <header>
-          <p>RETO 04 / MI LABORATORIO</p>
+          <p className="kicker">RETO 04 / MI LABORATORIO</p>
           <h1>NEXO</h1>
           <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         </header>
