@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useReducer,
   useState,
   type Dispatch,
@@ -17,6 +18,11 @@ import {
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { useCatalogo } from "./useCatalogo";
 import { EstadoCatalogo } from "./EstadoCatalogo";
+import {
+  cargarCalculadorMedia,
+  calcularPotenciaEquipo,
+  type ModuloPotencia,
+} from "./potenciaWasm";
 
 interface EquipoContextValor {
   ids: number[];
@@ -110,25 +116,43 @@ function VistaCatalogo({
   );
 }
 
-function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
+function VistaFormacion({
+  heroes,
+  calculador,
+  simularFalloWasm,
+  onAlternarFalloWasm,
+}: {
+  heroes: Heroe[];
+  calculador: ModuloPotencia;
+  simularFalloWasm: boolean;
+  onAlternarFalloWasm: () => void;
+}) {
   const { ids, dispatch } = useEquipo();
   const integrantes = heroes.filter((h) => ids.includes(h.id));
   const resumen = resumirEquipo(integrantes);
   const mision = etiquetaMision();
+  const potenciaCalculada = calcularPotenciaEquipo(
+    integrantes,
+    calculador.media,
+  );
 
   return (
     <section>
       <h2>Formación ({integrantes.length} / 4)</h2>
       <p>
-        Misión: {mision.nombre} · Presupuesto: {mision.presupuesto} créditos
+        Misión: {mision.nombre} · Presupuesto: {mision.presupuesto} créditos ·
+        Motor potencia: <strong>{calculador.origen}</strong>{" "}
+        <button type="button" onClick={onAlternarFalloWasm}>
+          {simularFalloWasm ? "Restaurar /potencia.wasm" : "Probar fallo WASM"}
+        </button>
       </p>
       {integrantes.length === 0 ? (
         <p>Aún no hay héroes reclutados.</p>
       ) : (
         <>
           <p>
-            Coste total: {resumen.coste} · Potencia: {resumen.potencia} · Roles:{" "}
-            {resumen.roles.join(", ")}
+            Coste total: {resumen.coste} · Potencia: {potenciaCalculada} ·
+            Roles: {resumen.roles.join(", ")}
           </p>
           <ul>
             {integrantes.map((h) => (
@@ -151,6 +175,29 @@ function VistaFormacion({ heroes }: { heroes: Heroe[] }) {
 
 export function App() {
   const [ids, dispatch] = useReducer(equipoReducer, []);
+  const [simularFalloWasm, setSimularFalloWasm] = useState(false);
+  const [calculador, setCalculador] = useState<ModuloPotencia>({
+    media: (f, i, v) => (f + i + v) / 3,
+    origen: "js-fallback",
+  });
+
+  useEffect(() => {
+    let activo = true;
+    const ruta = simularFalloWasm
+      ? "/potencia-inexistente.wasm"
+      : "/potencia.wasm";
+
+    cargarCalculadorMedia(ruta).then((resultado) => {
+      if (activo) {
+        setCalculador(resultado);
+      }
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, [simularFalloWasm]);
+
   const url =
     (import.meta.env.VITE_API_URL ||
       "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
@@ -167,7 +214,14 @@ export function App() {
           <h1>NEXO</h1>
           <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
         </header>
-        {carga.estado === "listo" && <VistaFormacion heroes={heroes} />}
+        {carga.estado === "listo" && (
+          <VistaFormacion
+            heroes={heroes}
+            calculador={calculador}
+            simularFalloWasm={simularFalloWasm}
+            onAlternarFalloWasm={() => setSimularFalloWasm((prev) => !prev)}
+          />
+        )}
         <VistaCatalogo
           estado={carga.estado}
           heroes={heroes}

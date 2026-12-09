@@ -165,10 +165,10 @@ Pendiente: Ninguno.
 
 ## Módulo 6 · WebAssembly
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `wasm/potencia.wat` (`media`), `labs/vite/public/potencia.wasm`, `labs/vite/src/potenciaWasm.ts` (`cargarCalculadorMedia`, `calcularPotenciaEquipo`) y `labs/vite/src/App.tsx` (`VistaFormacion`, `App`).
+Prueba o captura: Compilación exitosa con `npx wat2wasm wasm/potencia.wat -o labs/vite/public/potencia.wasm` (57 bytes) y `npm run build` sin errores de tipos; ejecución en `labs/vite` (`npm run dev`): carga en streaming verificada (`Motor potencia: wasm`), suma de medias `f64` sin truncamiento previo y redondeo final con `Math.round`; al simular ruta inválida (`/potencia-inexistente.wasm`), conmuta sin errores a `js-fallback`.
+Qué aprendí: A escribir funciones numéricas en formato textual WebAssembly (WAT) operando en coma flotante de doble precisión (`f64.add`, `f64.div`), compilarlas a binario `.wasm` con `wabt` (`wat2wasm`), instanciarlas en streaming mediante `WebAssembly.instantiateStreaming` y diseñar degradación elegante con fallback en JavaScript ante fallos de red o soporte.
+Pendiente: Ninguno.
 
 ## Módulo 6 · Performance web
 
