@@ -17,8 +17,13 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Instalar dependencias
+      - name: Instalar dependencias (raíz)
         run: npm ci
+
+      - name: Instalar dependencias (apps/web y labs/signals)
+        run: |
+          npm --prefix apps/web install --no-audit --no-fund
+          npm --prefix labs/signals install --no-audit --no-fund
 
       - name: Ejecutar linter
         run: npm run lint
@@ -29,5 +34,10 @@ jobs:
       - name: Ejecutar pruebas
         run: npm test -- --run
 
-      - name: Compilar proyecto
+      - name: Compilar proyecto (raíz)
         run: npm run build
+
+      - name: Compilar apps/web y labs/signals
+        run: |
+          npm --prefix apps/web run build
+          npm --prefix labs/signals run build
