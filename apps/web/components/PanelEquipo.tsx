@@ -15,8 +15,10 @@ import {
   type AsignacionCreada,
   type MisionDetalle,
 } from "../lib/consultas";
+import { obtenerHeroes } from "../lib/servicios";
 import { normalizarIds } from "../../../packages/dominio/normalizarIds";
-import { Pendiente } from "./Pendiente";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
+import type { Heroe } from "../../../packages/dominio/tipos";
 
 type Props = {
   misionId: number;
@@ -30,6 +32,7 @@ export function PanelEquipo({ misionId }: Props) {
   const [errorImportacion, setErrorImportacion] = useState<string | null>(null);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
+  const [catalogoHeroes, setCatalogoHeroes] = useState<Heroe[]>([]);
 
   const [mision, setMision] = useState<MisionDetalle | null>(null);
   const [cargandoMision, setCargandoMision] = useState(true);
@@ -61,6 +64,24 @@ export function PanelEquipo({ misionId }: Props) {
     void cargarMision();
   }, [cargarMision]);
 
+  useEffect(() => {
+    let cancelado = false;
+    obtenerHeroes(1)
+      .then((datos: unknown) => {
+        if (cancelado) return;
+        const lista = Array.isArray(datos)
+          ? (datos as Heroe[])
+          : Array.isArray((datos as { results?: Heroe[] })?.results)
+            ? ((datos as { results: Heroe[] }).results ?? [])
+            : [];
+        setCatalogoHeroes(lista);
+      })
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -77,6 +98,10 @@ export function PanelEquipo({ misionId }: Props) {
   });
 
   const integrantesActuales = watch("integrantes") ?? [];
+  const heroesSeleccionados = catalogoHeroes.filter((h) =>
+    integrantesActuales.includes(h.id),
+  );
+  const resumen = resumirEquipo(heroesSeleccionados);
 
   useEffect(() => {
     setValue("integrantes", ids, { shouldValidate: true });
@@ -358,10 +383,17 @@ export function PanelEquipo({ misionId }: Props) {
         </p>
       )}
 
-      <Pendiente pasos={[5]} titulo="Presupuesto, potencia y requisitos">
-        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos
-        con la misión.
-      </Pendiente>
+      <section aria-label="Presupuesto, potencia y roles">
+        <h3>Presupuesto, potencia y roles</h3>
+        <p>
+          Coste: <strong>{resumen.coste}</strong> · Potencia:{" "}
+          <strong>{resumen.potencia}</strong>
+        </p>
+        <p>
+          Roles:{" "}
+          {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
+        </p>
+      </section>
     </aside>
   );
 }
