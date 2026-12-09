@@ -179,10 +179,10 @@ Pendiente: Ninguno.
 
 ## Módulo 6 · Desarrollo asistido por IA
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `packages/dominio/normalizarIds.ts` (`normalizarIds`), `tests/normalizarIds.test.ts`, `apps/web/components/PanelEquipo.tsx` (`importarSeleccionJson`) y `docs/ia.md`.
+Prueba o captura: Ejecución de `npx vitest run` y `npm run typecheck` desde la raíz sin errores: `normalizarIds([2, "2", 0, -3, 1.5, true, 2, 9])` devuelve `[2, 9]`, descarta valores no-array con `[]` y preserva inmutabilidad; en `PanelEquipo.tsx` se aplica únicamente al importar una selección JSON externa sin enmascarar errores de validación de Zod.
+Qué aprendí: A auditar código generado por IA identificando fallos de coerción implícita (`Number`), filtrado débil (`Boolean`), mutabilidad y casos límite, separando además la sanitización de datos importados de la validación explícita de formularios.
+Pendiente: Ninguno.
 
 ## Módulo 6 · CI/CD y DevOps
 

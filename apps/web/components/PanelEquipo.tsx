@@ -15,6 +15,7 @@ import {
   type AsignacionCreada,
   type MisionDetalle,
 } from "../lib/consultas";
+import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -25,6 +26,8 @@ export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
   const { sesion } = useSesion();
   const [nuevoId, setNuevoId] = useState("");
+  const [seleccionImportada, setSeleccionImportada] = useState("");
+  const [errorImportacion, setErrorImportacion] = useState<string | null>(null);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
 
@@ -92,6 +95,24 @@ export function PanelEquipo({ misionId }: Props) {
       });
     }
     setNuevoId("");
+  }
+
+  function importarSeleccionJson() {
+    setErrorImportacion(null);
+    try {
+      const crudo: unknown = JSON.parse(seleccionImportada);
+      const idsSanitizados = normalizarIds(crudo);
+      if (idsSanitizados.length === 0) {
+        setErrorImportacion(
+          "La selección importada no contiene IDs enteros positivos válidos.",
+        );
+        return;
+      }
+      setValue("integrantes", idsSanitizados, { shouldValidate: true });
+      setSeleccionImportada("");
+    } catch {
+      setErrorImportacion("Formato JSON inválido. Ejemplo esperado: [1, 2, 3]");
+    }
   }
 
   function quitarIntegrante(idQuitar: number) {
@@ -209,6 +230,28 @@ export function PanelEquipo({ misionId }: Props) {
             {...register("nombre")}
           />
           {errors.nombre && <p role="alert">{errors.nombre.message}</p>}
+        </div>
+
+        <div>
+          <label htmlFor="importar-ids">Importar selección JSON</label>
+          <div>
+            <input
+              id="importar-ids"
+              type="text"
+              value={seleccionImportada}
+              onChange={(e) => setSeleccionImportada(e.target.value)}
+              placeholder='Ej: [2, "2", 0, -3, 9]'
+              disabled={isSubmitting}
+            />
+            <button
+              type="button"
+              onClick={importarSeleccionJson}
+              disabled={isSubmitting || !seleccionImportada.trim()}
+            >
+              Importar IDs
+            </button>
+          </div>
+          {errorImportacion && <p role="alert">{errorImportacion}</p>}
         </div>
 
         <div>
