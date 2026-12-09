@@ -193,14 +193,14 @@ Pendiente: Ninguno.
 
 ## Módulo 6 · Despliegue en producción
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `scripts/comprobarPublicacion.ts` (`comprobarPublicacion`), `tests/comprobarPublicacion.test.ts` y `docs/despliegue.md`.
+Prueba o captura: Publicación de `apps/web` en Vercel (`https://nexo-virid-two.vercel.app`) conectada a `https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2` mediante `NEXT_PUBLIC_NEXO_API`. Ejecución verificada desde Node obteniendo `{"lista":true,"frontend":200,"api":200}`, prueba de humo en sesión limpia sobre rutas directas y CRUD, y ensayo de rollback documentado en `docs/despliegue.md`.
+Qué aprendí: A comprobar disponibilidad cruzada entre frontend y API desde Node sin restricciones de CORS, normalizando barras finales, tolerando fallos parciales de red y ejecutando pruebas de humo y rollback seguro en producción.
+Pendiente: Ninguno.
 
 ## Módulo 6 · Profesionalización frontend
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/app/formacion/[id]/page.tsx` (`Formacion`), `apps/web/components/PanelEquipo.tsx` (`PanelEquipo`) y `docs/evidencias.md`.
+Prueba o captura: Integración en `apps/web` de los contratos reales del dominio (`resumirEquipo`) y consultas/mutaciones GraphQL (`consultarMision`, `asignarEquipo`), verificación de tipado estricto (`npm run typecheck`), linter (`npm run lint`), suite unitaria (`npm test -- --run`) y compilación de producción (`npm run build`) en verde junto con la consolidación de evidencias técnicas del Módulo 6.
+Qué aprendí: A integrar funciones puras de dominio y operaciones GraphQL dentro de componentes cliente y servidor de Next.js manteniendo contratos de tipos estrictos, manejo explícito de errores y trazabilidad completa del ciclo de desarrollo, CI/CD y despliegue.
+Pendiente: Ninguno.
