@@ -196,6 +196,7 @@ export default function MisEquipos() {
                   <>
                     <input
                       type="text"
+                      aria-label="Nombre del equipo"
                       value={nuevoNombre}
                       onChange={(e) => setNuevoNombre(e.target.value)}
                       disabled={cargando}
@@ -205,7 +206,7 @@ export default function MisEquipos() {
                       onClick={() => void guardarEdicion(eq.id)}
                       disabled={cargando}
                     >
-                      Guardar
+                      Guardar cambios
                     </button>
                     <button
                       type="button"
