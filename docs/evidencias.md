@@ -232,3 +232,17 @@ Archivo y símbolo: `packages/estilos/contraste.ts` (`luminancia`, `contraste`, 
 Prueba o captura: Funciones aprobadas en la plataforma y suite ejecutada en verde con `npx vitest run tests/contraste.test.ts`.
 Qué aprendí: La fórmula de luminancia relativa de WCAG 2.2 exige linealizar cada canal sRGB antes de ponderarlo; además, como `--color-borde` (`#304243` sobre `#0c181a`) tiene un contraste de `1.71:1` (solo decorativo), los campos interactivos requieren `--color-borde-fuerte` para alcanzar el mínimo de `3:1` de contraste no textual.
 Pendiente: Ninguno.
+
+## Paso 35 · Tokens en la app Next.js
+
+Archivo y símbolo: `apps/web/app/globals.css` (`@import` de los cuatro archivos de `packages/estilos` y variables de `next/font`).
+Prueba o captura: Archivo validado en plataforma y compilado sin errores con `npm run build` en `apps/web`, verificando coincidencia visual con la referencia.
+Qué aprendí: Importar la cascada de tokens en el orden `primitivos → escalas → semanticos → base` y enlazar las fuentes optimizadas de `next/font` garantiza un único sistema de diseño sin FOUT ni colores redefinidos.
+Pendiente: Ninguno.
+
+## Paso 36 · Componentes que solo usan tokens
+
+Archivo y símbolo: `apps/web/components/TarjetaHeroe.module.css` (`.tarjeta`, `.seleccionada`, `.cuerpo`, `.rol`, `.nombre`) y `apps/web/components/TarjetaHeroe.tsx`.
+Prueba o captura: Módulo aprobado en plataforma, ejecución limpia de `grep -rnE "#[0-9a-fA-F]{3,8}" components --include=*.module.css` sin colores escritos a mano, e imagen de portada integrada con `next/image` en `apps/web/app/page.tsx` verificada en `npm run dev`.
+Qué aprendí: Aislar estilos en CSS Modules consumiendo únicamente tokens de color, espaciado y movimiento evita fugas de estilos y hace que las tarjetas cambien automáticamente a acento dorado en la vista de formación.
+Pendiente: Ninguno.

@@ -1,5 +1,5 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Pendiente } from "../components/Pendiente";
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 
 const API_NEXO =
@@ -37,10 +37,24 @@ export default async function Campana() {
             Iniciar primera misión
           </Link>
         )}
-        <Pendiente pasos={[25, 33]} titulo="Imagen de portada">
-          Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños
-          declarados) en los pasos 25 y 33.
-        </Pendiente>
+        <div
+          style={{
+            marginTop: "var(--espacio-6)",
+            borderRadius: "var(--radio-lg)",
+            overflow: "hidden",
+            border: "1px solid var(--color-borde)",
+          }}
+        >
+          <Image
+            src="/ciudad-nexo.svg"
+            alt="Vista panorámica de Ciudad Nexo en el Sector 07"
+            width={1200}
+            height={520}
+            priority
+            sizes="(max-width: 768px) 100vw, 1120px"
+            style={{ width: "100%", height: "auto", display: "block" }}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="titulo-misiones">
