@@ -8,16 +8,11 @@ import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { crearEquipo } from "../lib/operaciones";
 import { equipoSchema, type EntradaEquipo } from "../lib/formulario";
+import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
   misionId: number;
-};
-
-type EquipoCreado = {
-  id?: number;
-  nombre?: string;
-  integrantes?: number[];
 };
 
 export function PanelEquipo({ misionId }: Props) {
@@ -25,7 +20,7 @@ export function PanelEquipo({ misionId }: Props) {
   const { sesion } = useSesion();
   const [nuevoId, setNuevoId] = useState("");
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
-  const [equipoCreado, setEquipoCreado] = useState<EquipoCreado | null>(null);
+  const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
 
   const {
     register,
@@ -80,15 +75,32 @@ export function PanelEquipo({ misionId }: Props) {
     setErrorServidor(null);
     setEquipoCreado(null);
 
+    let respuestaCruda: unknown;
     try {
-      const resultado = (await crearEquipo(sesion.token, data)) as EquipoCreado;
-      setEquipoCreado(resultado);
+      respuestaCruda = await crearEquipo(sesion.token, data);
     } catch (err) {
-      const apiErr = err as Error & { mensaje?: string };
-      setErrorServidor(
-        apiErr.mensaje ?? apiErr.message ?? "No se pudo guardar el equipo.",
-      );
+      const apiErr = err as Error & { status?: number; mensaje?: string };
+      if (typeof apiErr.status === "number") {
+        setErrorServidor(
+          `Error HTTP ${apiErr.status}: ${apiErr.mensaje ?? apiErr.message}`,
+        );
+      } else {
+        setErrorServidor(
+          `Error de red: ${apiErr instanceof Error ? apiErr.message : "No se pudo conectar con el servidor."}`,
+        );
+      }
+      return;
     }
+
+    const interpretacion = interpretarEquipo(respuestaCruda);
+    if (!interpretacion.ok) {
+      setErrorServidor(
+        `Error de formato en la respuesta: ${interpretacion.error}`,
+      );
+      return;
+    }
+
+    setEquipoCreado(interpretacion.equipo);
   }
 
   return (
@@ -174,17 +186,16 @@ export function PanelEquipo({ misionId }: Props) {
 
       {errorServidor && (
         <div role="alert">
-          <p>Error: {errorServidor}</p>
+          <p>{errorServidor}</p>
         </div>
       )}
 
       {equipoCreado && (
         <div role="status">
           <p>
-            Equipo guardado: <strong>{equipoCreado.nombre}</strong>
-            {typeof equipoCreado.id === "number"
-              ? ` (ID #${equipoCreado.id})`
-              : ""}
+            Equipo guardado: <strong>{equipoCreado.nombre}</strong> (ID #
+            {equipoCreado.id}) · Coste {equipoCreado.coste} · Potencia{" "}
+            {equipoCreado.potencia}
           </p>
         </div>
       )}
@@ -193,9 +204,9 @@ export function PanelEquipo({ misionId }: Props) {
         Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos
         con la misión.
       </Pendiente>
-      <Pendiente pasos={[21, 22]} titulo="Validación de respuesta y asignación">
-        Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo a
-        la misión con asignarEquipo por GraphQL (paso 22) o con crearAsignacion.
+      <Pendiente pasos={[22]} titulo="Asignar a la misión">
+        Asigna el equipo a la misión con asignarEquipo por GraphQL (paso 22) o
+        con crearAsignacion.
       </Pendiente>
     </aside>
   );

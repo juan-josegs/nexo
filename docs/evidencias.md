@@ -142,12 +142,12 @@ Prueba o captura: Ejecutado `npm run build` en `apps/web`; comprobado `equipoSch
 Qué aprendí: A compartir un mismo esquema Zod entre extracción de `FormData` y validación declarativa en cliente con React Hook Form y `@hookform/resolvers/zod`.
 Pendiente: Validación de respuestas externas con Zod y `interpretarEquipo` (paso 21).
 
-## Módulo 5 · APIs type-safe
+## Módulo 5 · APIs type-safe(Paso 21)
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/respuestaEquipo.ts` (`esEquipo`, `interpretarEquipo`, `Equipo`), `apps/web/components/PanelEquipo.tsx` (`PanelEquipo`)
+Prueba o captura: Ejecutado `npm run build` en `apps/web` pasando el chequeo estricto de TypeScript; validado `esEquipo` con narrowing en runtime (enteros positivos, números finitos no negativos y arrays de strings) e integrado `interpretarEquipo` sobre la respuesta de `crearEquipo` diferenciando errores de formato de rechazos HTTP o de red.
+Qué aprendí: A validar fronteras de datos externos en tiempo de ejecución mediante type guards de TypeScript sin recurrir a aserciones inseguras (`as`).
+Pendiente: Integración con GraphQL para consultar misiones y asignar equipos (paso 22).
 
 ## Módulo 5 · GraphQL
 
