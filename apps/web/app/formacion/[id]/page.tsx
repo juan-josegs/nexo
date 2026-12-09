@@ -1,17 +1,27 @@
 import Link from "next/link";
+import type { Heroe } from "../../../../../packages/dominio/tipos";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
-import { Pendiente } from "../../../components/Pendiente";
+import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-// Formación de un equipo para una misión. La clase tema-formacion cambia el acento a
-// dorado en todo lo que está dentro (paso 31), sin estilos nuevos en los componentes.
+type RespuestaCatalogo = {
+  heroes?: Heroe[];
+};
+
 export default async function Formacion({ params }: Props) {
   const { id } = await params;
   const misionId = Number(id);
+  const api =
+    process.env.NEXT_PUBLIC_NEXO_API ??
+    "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+
+  const datos = (await cargarCatalogoServidor(api)) as RespuestaCatalogo;
+  const heroes = Array.isArray(datos.heroes) ? datos.heroes : [];
+
   return (
     <main className="pagina tema-formacion">
       <Link href="/">← Volver a la campaña</Link>
@@ -19,12 +29,7 @@ export default async function Formacion({ params }: Props) {
       <h1>Formación · misión {id}</h1>
       <div className="dos-columnas">
         <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo />
-          <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar
-            despacha
-            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
-          </Pendiente>
+          <FiltrosCatalogo heroes={heroes} />
         </section>
         <PanelEquipo misionId={misionId} />
       </div>

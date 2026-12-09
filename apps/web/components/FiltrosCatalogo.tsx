@@ -1,21 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import type { Heroe } from "../../../packages/dominio/tipos";
 import { EnlaceHeroe } from "./EnlaceHeroe";
+import { TarjetaHeroe } from "./TarjetaHeroe";
 import { obtenerHeroes } from "../lib/servicios";
 import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 
-type Heroe = {
+type HeroeLista = Partial<Heroe> & {
   id: number;
   nombre: string;
-  rol?: string;
 };
 
 type PaginaHeroes = {
   count?: number;
   next?: string | null;
   previous?: string | null;
-  results?: Heroe[];
+  results?: HeroeLista[];
 };
 
 const cachesPorPagina = new Map<
@@ -34,9 +35,19 @@ function obtenerCachePagina(pagina: number) {
   return cache;
 }
 
-export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
+function esHeroeCompleto(heroe: HeroeLista): heroe is Heroe {
+  return (
+    typeof heroe.rol === "string" &&
+    typeof heroe.coste === "number" &&
+    typeof heroe.fuerza === "number" &&
+    typeof heroe.inteligencia === "number" &&
+    typeof heroe.velocidad === "number"
+  );
+}
+
+export function FiltrosCatalogo({ heroes = [] }: { heroes?: HeroeLista[] }) {
   const [busqueda, setBusqueda] = useState("");
-  const [listaHeroes, setListaHeroes] = useState<Heroe[]>(heroes);
+  const [listaHeroes, setListaHeroes] = useState<HeroeLista[]>(heroes);
   const [pagina, setPagina] = useState(1);
   const [tieneSiguiente, setTieneSiguiente] = useState(true);
   const [tieneAnterior, setTieneAnterior] = useState(false);
@@ -163,10 +174,22 @@ export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
           <p>
             {filtrados.length} héroes mostrados (Página {pagina})
           </p>
-          <ul>
+          <ul
+            style={{
+              listStyle: "none",
+              padding: 0,
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+              gap: "var(--espacio-4)",
+            }}
+          >
             {filtrados.map((heroe) => (
               <li key={heroe.id}>
-                <EnlaceHeroe heroe={heroe} />
+                {esHeroeCompleto(heroe) ? (
+                  <TarjetaHeroe heroe={heroe} />
+                ) : (
+                  <EnlaceHeroe heroe={heroe} />
+                )}
               </li>
             ))}
           </ul>
