@@ -13,7 +13,7 @@ function iguales(a: number[], b: number[]): boolean {
 function ejecutarSinMutar(
   reducer: ReducerPrueba,
   estado: number[],
-  accion: AccionPrueba
+  accion: AccionPrueba,
 ): number[] | null {
   const copiaPrevia = [...estado];
   const siguiente = reducer(estado, accion);
