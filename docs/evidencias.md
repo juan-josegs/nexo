@@ -204,3 +204,10 @@ Archivo y símbolo: `apps/web/app/formacion/[id]/page.tsx` (`Formacion`), `apps/
 Prueba o captura: Integración en `apps/web` de los contratos reales del dominio (`resumirEquipo`) y consultas/mutaciones GraphQL (`consultarMision`, `asignarEquipo`), verificación de tipado estricto (`npm run typecheck`), linter (`npm run lint`), suite unitaria (`npm test -- --run`) y compilación de producción (`npm run build`) en verde junto con la consolidación de evidencias técnicas del Módulo 6.
 Qué aprendí: A integrar funciones puras de dominio y operaciones GraphQL dentro de componentes cliente y servidor de Next.js manteniendo contratos de tipos estrictos, manejo explícito de errores y trazabilidad completa del ciclo de desarrollo, CI/CD y despliegue.
 Pendiente: Ninguno.
+
+## Módulo 7 · Componentes UI modernos
+
+Archivo y símbolo: `packages/estilos/primitivos.css` (`:root`) y `packages/estilos/semanticos.css` (`:root`, `.tema-formacion`).
+Prueba o captura: Tokens semánticos enlazados con `var(--nexo-*)` sin valores literales y sobrescritura en `.tema-formacion` verificada en la plataforma.
+Qué aprendí: Separar los tokens primitivos (valores en bruto) de los semánticos (roles como `--color-acento` o `--color-foco`) desacopla los componentes de la paleta; gracias a la cascada de CSS, `.tema-formacion` redefine únicamente los tokens de acento a dorado sin duplicar selectores ni reglas en los componentes.
+Pendiente: Ninguno.
