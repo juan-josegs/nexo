@@ -1,0 +1,27 @@
+/* Tokens primitivos de NEXO: los valores en bruto.
+   Nadie usa estos nombres en los componentes; solo los tokens semánticos del paso 31. */
+:root {
+  --nexo-tinta-950: #091416; /* fondo más profundo (niebla del cuartel): #091416 */
+  --nexo-tinta-900: #0c181a; /* fondo de la página: #0c181a */
+  --nexo-pino-800: #142426; /* campos y tarjetas de misión: #142426 */
+  --nexo-pino-700: #1a2d2c; /* paneles elevados (equipo, diálogos): #1a2d2c */
+  --nexo-pino-600: #203833; /* tarjeta activa: #203833 */
+  --nexo-pino-500: #304243; /* bordes: #304243 */
+  --nexo-salvia-400: #6d897a; /* bordes fuertes y botones secundarios: #6d897a */
+  --nexo-niebla-300: #a4b5b3; /* texto tenue: #a4b5b3 */
+  --nexo-niebla-200: #c0d0c6; /* texto secundario: #c0d0c6 */
+  --nexo-niebla-50: #eef1e8; /* texto principal: #eef1e8 */
+  --nexo-lima-300: #c9ee85; /* acento principal: #c9ee85 */
+  --nexo-lima-200: #def4b7; /* acento al pasar el puntero: #def4b7 */
+  --nexo-lima-100: #d3efaa; /* anillo de foco: #d3efaa */
+  --nexo-musgo-950: #142320; /* texto sobre el acento: #142320 */
+  --nexo-oro-300: #dfc48a; /* acento de la vista de formación: #dfc48a */
+  --nexo-oro-200: #f3db9f; /* acento de formación al pasar el puntero: #f3db9f */
+  --nexo-coral-400: #f19383; /* error y presupuesto excedido: #f19383 */
+  --nexo-coral-200: #ffb5a9; /* texto de error: #ffb5a9 */
+
+  --nexo-fuente-texto:
+    "DM Sans", system-ui, sans-serif; /* "DM Sans", con system-ui y sans-serif de respaldo */
+  --nexo-fuente-titulo:
+    "Space Grotesk", system-ui, sans-serif; /* "Space Grotesk", con system-ui y sans-serif de respaldo */
+}
