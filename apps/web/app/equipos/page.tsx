@@ -25,6 +25,17 @@ type Asignacion = {
   mision_id?: number;
 };
 
+async function obtenerDatosServidor(token: string) {
+  const [listaEq, listaAsig] = await Promise.all([
+    listarEquipos(token),
+    listarAsignaciones(token),
+  ]);
+  return {
+    equipos: listaEq as Equipo[],
+    asignaciones: listaAsig as Asignacion[],
+  };
+}
+
 export default function MisEquipos() {
   const { sesion, limpiarSesion } = useSesion();
   const [equipos, setEquipos] = useState<Equipo[]>([]);
@@ -33,6 +44,7 @@ export default function MisEquipos() {
   const [nuevoNombre, setNuevoNombre] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [recargaManual, setRecargaManual] = useState(0);
 
   const manejarErrorApi = useCallback(
     (err: unknown, respaldo: string) => {
@@ -52,29 +64,44 @@ export default function MisEquipos() {
     [limpiarSesion],
   );
 
-  const cargarTodo = useCallback(async () => {
-    if (!sesion?.token) return;
-    setCargando(true);
-    setError(null);
-    try {
-      const [listaEq, listaAsig] = await Promise.all([
-        listarEquipos(sesion.token),
-        listarAsignaciones(sesion.token),
-      ]);
-      setEquipos(listaEq as Equipo[]);
-      setAsignaciones(listaAsig as Asignacion[]);
-    } catch (err) {
-      manejarErrorApi(err, "Error al cargar equipos y asignaciones.");
-    } finally {
-      setCargando(false);
-    }
-  }, [sesion?.token, manejarErrorApi]);
+  const tokenActual = sesion?.token;
 
   useEffect(() => {
-    if (sesion?.token) {
-      void cargarTodo();
-    }
-  }, [sesion?.token, cargarTodo]);
+    if (!tokenActual) return;
+    let cancelado = false;
+
+    Promise.resolve()
+      .then(() => {
+        if (cancelado) return null;
+        setCargando(true);
+        setError(null);
+        return obtenerDatosServidor(tokenActual);
+      })
+      .then((datos) => {
+        if (cancelado || !datos) return;
+        setEquipos(datos.equipos);
+        setAsignaciones(datos.asignaciones);
+      })
+      .catch((err: unknown) => {
+        if (cancelado) return;
+        manejarErrorApi(err, "Error al cargar equipos y asignaciones.");
+      })
+      .finally(() => {
+        if (!cancelado) {
+          setCargando(false);
+        }
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [tokenActual, recargaManual, manejarErrorApi]);
+
+  async function refrescarAhora(token: string) {
+    const datos = await obtenerDatosServidor(token);
+    setEquipos(datos.equipos);
+    setAsignaciones(datos.asignaciones);
+  }
 
   async function guardarEdicion(id: number) {
     if (!sesion?.token) return;
@@ -90,9 +117,10 @@ export default function MisEquipos() {
       await actualizarEquipo(sesion.token, id, { nombre: nombreLimpio });
       setEditandoId(null);
       setNuevoNombre("");
-      await cargarTodo();
+      await refrescarAhora(sesion.token);
     } catch (err) {
       manejarErrorApi(err, "No se pudo actualizar el equipo.");
+    } finally {
       setCargando(false);
     }
   }
@@ -103,9 +131,10 @@ export default function MisEquipos() {
     setError(null);
     try {
       await eliminarEquipo(sesion.token, id);
-      await cargarTodo();
+      await refrescarAhora(sesion.token);
     } catch (err) {
       manejarErrorApi(err, "Error al eliminar el equipo.");
+    } finally {
       setCargando(false);
     }
   }
@@ -116,9 +145,10 @@ export default function MisEquipos() {
     setError(null);
     try {
       await eliminarAsignacion(sesion.token, id);
-      await cargarTodo();
+      await refrescarAhora(sesion.token);
     } catch (err) {
       manejarErrorApi(err, "Error al eliminar la asignación.");
+    } finally {
       setCargando(false);
     }
   }
@@ -146,7 +176,7 @@ export default function MisEquipos() {
           <p>{error}</p>
           <button
             type="button"
-            onClick={() => void cargarTodo()}
+            onClick={() => setRecargaManual((n) => n + 1)}
             disabled={cargando}
           >
             Reintentar
