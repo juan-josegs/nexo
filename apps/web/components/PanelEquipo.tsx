@@ -25,7 +25,7 @@ type Props = {
 };
 
 export function PanelEquipo({ misionId }: Props) {
-  const { ids } = useEquipo();
+  const { ids, despachar } = useEquipo();
   const { sesion } = useSesion();
   const [nuevoId, setNuevoId] = useState("");
   const [seleccionImportada, setSeleccionImportada] = useState("");
@@ -115,6 +115,7 @@ export function PanelEquipo({ misionId }: Props) {
       !integrantesActuales.includes(idNum) &&
       integrantesActuales.length < 4
     ) {
+      despachar({ tipo: "añadir", id: idNum });
       setValue("integrantes", [...integrantesActuales, idNum], {
         shouldValidate: true,
       });
@@ -133,6 +134,10 @@ export function PanelEquipo({ misionId }: Props) {
         );
         return;
       }
+      despachar({ tipo: "vaciar" });
+      for (const idHeroe of idsSanitizados) {
+        despachar({ tipo: "añadir", id: idHeroe });
+      }
       setValue("integrantes", idsSanitizados, { shouldValidate: true });
       setSeleccionImportada("");
     } catch {
@@ -141,6 +146,7 @@ export function PanelEquipo({ misionId }: Props) {
   }
 
   function quitarIntegrante(idQuitar: number) {
+    despachar({ tipo: "retirar", id: idQuitar });
     setValue(
       "integrantes",
       integrantesActuales.filter((id) => id !== idQuitar),
