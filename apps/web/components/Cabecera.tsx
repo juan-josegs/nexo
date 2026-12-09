@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSesion } from "../context/sesion";
+import { cerrarSesion } from "../lib/autenticacion";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -12,8 +14,36 @@ const enlaces = [
 
 export function Cabecera() {
   const ruta = usePathname();
-  const { sesion } = useSesion();
+  const router = useRouter();
+  const { sesion, limpiarSesion } = useSesion();
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorSalida, setErrorSalida] = useState<string | null>(null);
+
   const actual = (href: string) => (ruta === href ? "page" : undefined);
+
+  async function manejarSalir() {
+    if (!sesion?.token) return;
+    setSaliendo(true);
+    setErrorSalida(null);
+
+    try {
+      await cerrarSesion(sesion.token);
+      limpiarSesion();
+      router.push("/ingresar");
+    } catch (err) {
+      const apiErr = err as Error & { status?: number; mensaje?: string };
+      if (apiErr.status === 401) {
+        limpiarSesion();
+        router.push("/ingresar");
+        return;
+      }
+      setErrorSalida(
+        apiErr.mensaje ?? apiErr.message ?? "Error de red al cerrar sesión.",
+      );
+    } finally {
+      setSaliendo(false);
+    }
+  }
 
   return (
     <header className="cabecera-app">
@@ -22,7 +52,11 @@ export function Cabecera() {
       </Link>
       <nav aria-label="Principal">
         {enlaces.map((enlace) => (
-          <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
+          <Link
+            key={enlace.href}
+            href={enlace.href}
+            aria-current={actual(enlace.href)}
+          >
             {enlace.texto}
           </Link>
         ))}
@@ -35,11 +69,26 @@ export function Cabecera() {
       {sesion ? (
         <div className="sesion-app">
           <span>{sesion.usuario.usuario}</span>
-          {/* Paso 19: llama a cerrarSesion(sesion.token) y después a limpiarSesion().
-              Si falla la red, muestra el error y permite reintentar. */}
-          <button type="button" className="boton-primario" disabled>
-            Salir
+          <button
+            type="button"
+            className="boton-primario"
+            onClick={() => void manejarSalir()}
+            disabled={saliendo}
+          >
+            {saliendo ? "Saliendo…" : "Salir"}
           </button>
+          {errorSalida && (
+            <span role="alert">
+              {errorSalida}{" "}
+              <button
+                type="button"
+                onClick={() => void manejarSalir()}
+                disabled={saliendo}
+              >
+                Reintentar
+              </button>
+            </span>
+          )}
         </div>
       ) : (
         <Link href="/ingresar" className="boton-primario">

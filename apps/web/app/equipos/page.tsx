@@ -26,13 +26,31 @@ type Asignacion = {
 };
 
 export default function MisEquipos() {
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [asignaciones, setAsignaciones] = useState<Asignacion[]>([]);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nuevoNombre, setNuevoNombre] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const manejarErrorApi = useCallback(
+    (err: unknown, respaldo: string) => {
+      const apiErr = err as Error & { status?: number };
+      if (apiErr.status === 401) {
+        limpiarSesion();
+        return;
+      }
+      if (apiErr.status === 409) {
+        setError(
+          "No se puede eliminar el equipo (409): elimina primero sus asignaciones activas.",
+        );
+        return;
+      }
+      setError(apiErr instanceof Error ? apiErr.message : respaldo);
+    },
+    [limpiarSesion],
+  );
 
   const cargarTodo = useCallback(async () => {
     if (!sesion?.token) return;
@@ -46,15 +64,11 @@ export default function MisEquipos() {
       setEquipos(listaEq as Equipo[]);
       setAsignaciones(listaAsig as Asignacion[]);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Error al cargar equipos y asignaciones.",
-      );
+      manejarErrorApi(err, "Error al cargar equipos y asignaciones.");
     } finally {
       setCargando(false);
     }
-  }, [sesion?.token]);
+  }, [sesion?.token, manejarErrorApi]);
 
   useEffect(() => {
     if (sesion?.token) {
@@ -78,9 +92,7 @@ export default function MisEquipos() {
       setNuevoNombre("");
       await cargarTodo();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "No se pudo actualizar el equipo.",
-      );
+      manejarErrorApi(err, "No se pudo actualizar el equipo.");
       setCargando(false);
     }
   }
@@ -93,14 +105,7 @@ export default function MisEquipos() {
       await eliminarEquipo(sesion.token, id);
       await cargarTodo();
     } catch (err) {
-      const apiErr = err as Error & { status?: number };
-      if (apiErr.status === 409) {
-        setError(
-          "No se puede eliminar el equipo (409): elimina primero sus asignaciones activas.",
-        );
-      } else {
-        setError(apiErr.message || "Error al eliminar el equipo.");
-      }
+      manejarErrorApi(err, "Error al eliminar el equipo.");
       setCargando(false);
     }
   }
@@ -113,9 +118,7 @@ export default function MisEquipos() {
       await eliminarAsignacion(sesion.token, id);
       await cargarTodo();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Error al eliminar la asignación.",
-      );
+      manejarErrorApi(err, "Error al eliminar la asignación.");
       setCargando(false);
     }
   }

@@ -123,17 +123,17 @@ Pendiente: Implementar autenticación real y manejo de token en memoria en `/ing
 
 ## Módulo 5 · REST API
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/operaciones.ts` (`listarEquipos`, `obtenerEquipo`, `crearEquipo`, `reemplazarEquipo`, `actualizarEquipo`, `eliminarEquipo`, `listarAsignaciones`, `obtenerAsignacion`, `crearAsignacion`, `reemplazarAsignacion`, `actualizarAsignacion`, `eliminarAsignacion`) y `apps/web/app/equipos/page.tsx` (`MisEquipos`)
+Prueba o captura: Ejecutado `npm run build` en `apps/web` sin errores; aprobados todos los casos del evaluador para los 12 métodos CRUD (`GET`, `POST`, `PUT`, `PATCH`, `DELETE` con `Authorization: Bearer`), manejo de `204 No Content` sin leer cuerpo JSON y captura de conflictos `409` al intentar borrar equipos con asignaciones activas.
+Qué aprendí: A estructurar una capa de operaciones REST completa con propagación uniforme de `status` y `mensaje` de error, y a resincronizar el estado de la interfaz desde la API después de cada mutación.
+Pendiente: Implementar autenticación real y gestión de sesión en memoria en `/ingresar` (paso 19).
 
 ## Módulo 5 · Autenticación y autorización
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/autenticacion.ts` (`registrarUsuario`, `iniciarSesion`, `obtenerUsuarioActual`, `cerrarSesion`), `apps/web/app/ingresar/page.tsx` (`Ingresar`), `apps/web/components/Cabecera.tsx` (`Cabecera`) y `apps/web/app/equipos/page.tsx` (`MisEquipos`)
+Prueba o captura: Ejecutado `npm run build && npm run dev` en `apps/web`; verificado registro e inicio de sesión en `/ingresar` almacenando `Sesion` únicamente en memoria (`SesionContext`), visualización del alias en `Cabecera`, cierre de sesión con `POST /auth/logout` (`204` sin leer JSON) con reintento ante fallo de red y limpieza automática de sesión ante respuestas `401`.
+Qué aprendí: A mantener tokens Bearer exclusivamente en memoria de React sin persistencia insegura en `localStorage` o cookies, y a invalidar el estado de sesión ante `logout` (`204`) o errores de autorización (`401`).
+Pendiente: Implementar validación accesible de formularios y estados de error por campo (paso 20).
 
 ## Módulo 5 · Formularios complejos
 
