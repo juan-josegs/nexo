@@ -114,12 +114,12 @@ Prueba o captura: Ejecutado `npm run build` y `npm start` en `apps/web`; comprob
 Qué aprendí: A separar la obtención de datos en Server Components usando `fetch` sin caché (`no-store`) de la interactividad local en Client Components (`"use client"`).
 Pendiente: Implementar el cliente tipado completo de la API y los detalles de héroe en el paso 17.
 
-## Módulo 5 · Servicios web
+## Módulo 5 · Servicios web y REST API (Pasos 17 y 18)
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/servicios.ts` (`obtenerHeroes`, `obtenerHeroe`, `crearEquipo`), `apps/web/lib/operaciones.ts` (`listarEquipos`, `obtenerEquipo`, `crearEquipo`, `reemplazarEquipo`, `actualizarEquipo`, `eliminarEquipo`, `listarAsignaciones`, `obtenerAsignacion`, `crearAsignacion`, `reemplazarAsignacion`, `actualizarAsignacion`, `eliminarAsignacion`), `apps/web/app/heroes/[id]/page.tsx` (`ExpedienteHeroe`), `apps/web/app/equipos/page.tsx` (`MisEquipos`)
+Prueba o captura: Ejecutado `npm run build` en `apps/web` sin errores; validados todos los casos de prueba automatizados para GET paginado, GET por ID (incluyendo 404 con `notFound()`), POST/PUT/PATCH con cabeceras `Authorization: Bearer` y `Content-Type: application/json`, y DELETE manejando `204 No Content` sin leer cuerpo JSON y `409 Conflict`.
+Qué aprendí: A centralizar peticiones `fetch` tipadas con propagación consistente de `status` y `mensaje` de error, y a sincronizar el estado de la interfaz tras mutaciones CRUD.
+Pendiente: Implementar autenticación real y manejo de token en memoria en `/ingresar` (paso 19).
 
 ## Módulo 5 · REST API
 
