@@ -15,16 +15,16 @@ import {
   type AsignacionCreada,
   type MisionDetalle,
 } from "../lib/consultas";
-import { obtenerHeroes } from "../lib/servicios";
 import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
 type Props = {
   misionId: number;
+  heroes: Heroe[];
 };
 
-export function PanelEquipo({ misionId }: Props) {
+export function PanelEquipo({ misionId, heroes }: Props) {
   const { ids, despachar } = useEquipo();
   const { sesion } = useSesion();
   const [nuevoId, setNuevoId] = useState("");
@@ -32,7 +32,6 @@ export function PanelEquipo({ misionId }: Props) {
   const [errorImportacion, setErrorImportacion] = useState<string | null>(null);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
-  const [catalogoHeroes, setCatalogoHeroes] = useState<Heroe[]>([]);
 
   const [mision, setMision] = useState<MisionDetalle | null>(null);
   const [cargandoMision, setCargandoMision] = useState(true);
@@ -64,24 +63,6 @@ export function PanelEquipo({ misionId }: Props) {
     void cargarMision();
   }, [cargarMision]);
 
-  useEffect(() => {
-    let cancelado = false;
-    obtenerHeroes(1)
-      .then((datos: unknown) => {
-        if (cancelado) return;
-        const lista = Array.isArray(datos)
-          ? (datos as Heroe[])
-          : Array.isArray((datos as { results?: Heroe[] })?.results)
-            ? ((datos as { results: Heroe[] }).results ?? [])
-            : [];
-        setCatalogoHeroes(lista);
-      })
-      .catch(() => {});
-    return () => {
-      cancelado = true;
-    };
-  }, []);
-
   const {
     register,
     handleSubmit,
@@ -98,7 +79,7 @@ export function PanelEquipo({ misionId }: Props) {
   });
 
   const integrantesActuales = watch("integrantes") ?? [];
-  const heroesSeleccionados = catalogoHeroes.filter((h) =>
+  const heroesSeleccionados = heroes.filter((h) =>
     integrantesActuales.includes(h.id),
   );
   const resumen = resumirEquipo(heroesSeleccionados);
