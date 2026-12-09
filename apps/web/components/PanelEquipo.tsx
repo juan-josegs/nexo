@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,12 @@ import { useSesion } from "../context/sesion";
 import { crearEquipo } from "../lib/operaciones";
 import { equipoSchema, type EntradaEquipo } from "../lib/formulario";
 import { interpretarEquipo, type Equipo } from "../lib/respuestaEquipo";
+import {
+  asignarEquipo,
+  consultarMision,
+  type AsignacionCreada,
+  type MisionDetalle,
+} from "../lib/consultas";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -21,6 +27,36 @@ export function PanelEquipo({ misionId }: Props) {
   const [nuevoId, setNuevoId] = useState("");
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [equipoCreado, setEquipoCreado] = useState<Equipo | null>(null);
+
+  const [mision, setMision] = useState<MisionDetalle | null>(null);
+  const [cargandoMision, setCargandoMision] = useState(true);
+  const [errorMision, setErrorMision] = useState<string | null>(null);
+
+  const [asignando, setAsignando] = useState(false);
+  const [errorAsignacion, setErrorAsignacion] = useState<string | null>(null);
+  const [asignacionCreada, setAsignacionCreada] =
+    useState<AsignacionCreada | null>(null);
+
+  const cargarMision = useCallback(async () => {
+    setCargandoMision(true);
+    setErrorMision(null);
+    try {
+      const datos = await consultarMision(misionId);
+      setMision(datos);
+    } catch (err) {
+      setErrorMision(
+        err instanceof Error
+          ? err.message
+          : "No se pudo cargar la misión por GraphQL.",
+      );
+    } finally {
+      setCargandoMision(false);
+    }
+  }, [misionId]);
+
+  useEffect(() => {
+    void cargarMision();
+  }, [cargarMision]);
 
   const {
     register,
@@ -74,6 +110,8 @@ export function PanelEquipo({ misionId }: Props) {
 
     setErrorServidor(null);
     setEquipoCreado(null);
+    setAsignacionCreada(null);
+    setErrorAsignacion(null);
 
     let respuestaCruda: unknown;
     try {
@@ -103,11 +141,61 @@ export function PanelEquipo({ misionId }: Props) {
     setEquipoCreado(interpretacion.equipo);
   }
 
+  async function manejarAsignacion() {
+    if (!sesion?.token || !equipoCreado) return;
+
+    setAsignando(true);
+    setErrorAsignacion(null);
+    try {
+      const resultado = await asignarEquipo(sesion.token, {
+        equipoId: equipoCreado.id,
+        misionId,
+      });
+      setAsignacionCreada(resultado);
+      await cargarMision();
+    } catch (err) {
+      setErrorAsignacion(
+        err instanceof Error
+          ? err.message
+          : "No se pudo asignar el equipo por GraphQL.",
+      );
+    } finally {
+      setAsignando(false);
+    }
+  }
+
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">
         Misión {misionId} · {integrantesActuales.length} de 4 héroes
       </p>
+
+      <section aria-label="Detalle de misión GraphQL">
+        {cargandoMision && <p role="status">Consultando misión en GraphQL…</p>}
+
+        {errorMision && (
+          <div role="alert">
+            <p>Error GraphQL: {errorMision}</p>
+            <button type="button" onClick={() => void cargarMision()}>
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {mision && !cargandoMision && (
+          <div>
+            <h2>{mision.nombre}</h2>
+            <p>Lugar: {mision.lugar.nombre}</p>
+            <ul>
+              {mision.heroes.map((h) => (
+                <li key={h.id}>
+                  {h.nombre} ({h.rol})
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
@@ -197,16 +285,39 @@ export function PanelEquipo({ misionId }: Props) {
             {equipoCreado.id}) · Coste {equipoCreado.coste} · Potencia{" "}
             {equipoCreado.potencia}
           </p>
+          <button
+            type="button"
+            onClick={() => void manejarAsignacion()}
+            disabled={asignando}
+          >
+            {asignando ? "Asignando…" : "Asignar a la misión"}
+          </button>
         </div>
+      )}
+
+      {errorAsignacion && (
+        <div role="alert">
+          <p>Error GraphQL al asignar: {errorAsignacion}</p>
+          <button
+            type="button"
+            onClick={() => void manejarAsignacion()}
+            disabled={asignando}
+          >
+            Reintentar asignación
+          </button>
+        </div>
+      )}
+
+      {asignacionCreada && (
+        <p role="status">
+          Asignación #{asignacionCreada.id} confirmada: Equipo #
+          {asignacionCreada.equipoId} → Misión #{asignacionCreada.misionId}.
+        </p>
       )}
 
       <Pendiente pasos={[5]} titulo="Presupuesto, potencia y requisitos">
         Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos
         con la misión.
-      </Pendiente>
-      <Pendiente pasos={[22]} titulo="Asignar a la misión">
-        Asigna el equipo a la misión con asignarEquipo por GraphQL (paso 22) o
-        con crearAsignacion.
       </Pendiente>
     </aside>
   );

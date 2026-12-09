@@ -149,12 +149,12 @@ Prueba o captura: Ejecutado `npm run build` en `apps/web` pasando el chequeo est
 Qué aprendí: A validar fronteras de datos externos en tiempo de ejecución mediante type guards de TypeScript sin recurrir a aserciones inseguras (`as`).
 Pendiente: Integración con GraphQL para consultar misiones y asignar equipos (paso 22).
 
-## Módulo 5 · GraphQL
+## Módulo 5 · GraphQL (Paso 22)
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/consultas.ts` (`consultarMision`, `asignarEquipo`), `apps/web/components/PanelEquipo.tsx` (`PanelEquipo`)
+Prueba o captura: Ejecutado `npm run build` en `apps/web` sin errores; probado `consultarMision` con variable `$id: Int!` y mutación `asignarEquipo` con `$input: AsignarInput!` y cabecera `Authorization: Bearer`, manejando arreglos `errors` incluso en respuestas HTTP 200 y permitiendo reintentos en la interfaz.
+Qué aprendí: A ejecutar consultas y mutaciones GraphQL sobre `POST /graphql` con variables tipadas e inspeccionar `errors` explícitamente antes de consumir `data`.
+Pendiente: Laboratorio de signals reactivos (paso 23).
 
 ## Módulo 4 · Reactividad y signals
 
