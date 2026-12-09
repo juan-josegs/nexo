@@ -158,10 +158,10 @@ Pendiente: Laboratorio de signals reactivos (paso 23).
 
 ## Módulo 4 · Reactividad y signals
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `labs/signals/src/presupuesto.ts` (`crearPresupuesto`, `costes`, `disponible`, `añadir`, `retirar`) y `labs/signals/src/App.tsx` (`App`).
+Prueba o captura: Ejecución local en `labs/signals` (`npm run dev`): con límite inicial `100`, al reclutar unidades de coste `25` y `30` el saldo derivado `disponible.value` pasa a `45` (`costes.value = [25, 30]`), y al retirar la primera posición (`indice = 0`) se actualiza a `70` (`costes.value = [30]`) sin usar `useEffect`.
+Qué aprendí: A encapsular estado reactivo granular mediante `signal` y valores derivados perezosos con `computed` de `@preact/signals-core` en instancias independientes sin mutar arreglos, conectándolos a React con `useSignals()` para actualizar directamente los nodos suscritos sin efectos de sincronización ni re-renderizados innecesarios como ocurre en React Context (`SesionContext`).
+Pendiente: Ninguno.
 
 ## Módulo 6 · WebAssembly
 
