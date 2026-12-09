@@ -60,7 +60,7 @@ export function Cabecera() {
             {enlace.texto}
           </Link>
         ))}
-        {sesion?.usuario.rol === "coordinador" && (
+        {sesion && (
           <Link href="/coordinacion" aria-current={actual("/coordinacion")}>
             Coordinación
           </Link>
