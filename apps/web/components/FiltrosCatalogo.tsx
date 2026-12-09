@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { EnlaceHeroe } from "./EnlaceHeroe";
 import { obtenerHeroes } from "../lib/servicios";
+import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 
 type Heroe = {
   id: number;
@@ -17,6 +18,22 @@ type PaginaHeroes = {
   results?: Heroe[];
 };
 
+const cachesPorPagina = new Map<
+  number,
+  ReturnType<typeof crearCacheCatalogo<PaginaHeroes>>
+>();
+
+function obtenerCachePagina(pagina: number) {
+  let cache = cachesPorPagina.get(pagina);
+  if (!cache) {
+    cache = crearCacheCatalogo<PaginaHeroes>(
+      () => obtenerHeroes(pagina) as Promise<PaginaHeroes>,
+    );
+    cachesPorPagina.set(pagina, cache);
+  }
+  return cache;
+}
+
 export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
   const [busqueda, setBusqueda] = useState("");
   const [listaHeroes, setListaHeroes] = useState<Heroe[]>(heroes);
@@ -25,19 +42,69 @@ export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
   const [tieneAnterior, setTieneAnterior] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [estadoCache, setEstadoCache] = useState<string>(
+    "Carga inicial desde servidor",
+  );
 
-  async function cargarPagina(nuevaPagina: number) {
+  async function cargarPagina(nuevaPagina: number, origen = "obtener()") {
     if (nuevaPagina < 1) return;
     setCargando(true);
     setError(null);
 
+    const inicio = performance.now();
+
     try {
-      const datos = (await obtenerHeroes(nuevaPagina)) as PaginaHeroes;
+      const cache = obtenerCachePagina(nuevaPagina);
+      const datos = await cache.obtener();
+      const duracionMs = Math.round(performance.now() - inicio);
       const resultados = Array.isArray(datos.results) ? datos.results : [];
+
       setListaHeroes(resultados);
       setPagina(nuevaPagina);
       setTieneSiguiente(Boolean(datos.next));
       setTieneAnterior(Boolean(datos.previous) || nuevaPagina > 1);
+      setEstadoCache(
+        `Página ${nuevaPagina} resuelta vía ${origen} en ${duracionMs} ms`,
+      );
+    } catch (err) {
+      const mensaje =
+        err instanceof Error ? err.message : "Error al cargar el catálogo";
+      setError(mensaje);
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  async function manejarActualizar() {
+    for (const cache of cachesPorPagina.values()) {
+      cache.invalidar();
+    }
+    await cargarPagina(pagina, "invalidar() + obtener()");
+  }
+
+  async function probarDeduplicacionSimultanea() {
+    const cache = obtenerCachePagina(pagina);
+    cache.invalidar();
+    setCargando(true);
+    setError(null);
+    const inicio = performance.now();
+
+    try {
+      const [primera, segunda] = await Promise.all([
+        cache.obtener(),
+        cache.obtener(),
+      ]);
+      const duracionMs = Math.round(performance.now() - inicio);
+      const resultados = Array.isArray(primera.results) ? primera.results : [];
+
+      setListaHeroes(resultados);
+      setTieneSiguiente(Boolean(primera.next));
+      setTieneAnterior(Boolean(primera.previous) || pagina > 1);
+      setEstadoCache(
+        `2 llamadas simultáneas deduplicadas (misma referencia: ${
+          primera === segunda ? "sí" : "no"
+        }) en ${duracionMs} ms`,
+      );
     } catch (err) {
       const mensaje =
         err instanceof Error ? err.message : "Error al cargar el catálogo";
@@ -53,14 +120,30 @@ export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
 
   return (
     <section>
-      <label htmlFor="filtro-nombre">Buscar héroe: </label>
-      <input
-        id="filtro-nombre"
-        type="search"
-        value={busqueda}
-        onChange={(e) => setBusqueda(e.target.value)}
-        placeholder="Nombre del héroe..."
-      />
+      <div>
+        <label htmlFor="filtro-nombre">Buscar héroe: </label>
+        <input
+          id="filtro-nombre"
+          type="search"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          placeholder="Nombre del héroe..."
+        />
+        <button type="button" onClick={manejarActualizar} disabled={cargando}>
+          Actualizar
+        </button>
+        <button
+          type="button"
+          onClick={probarDeduplicacionSimultanea}
+          disabled={cargando}
+        >
+          Probar 2 lecturas simultáneas
+        </button>
+      </div>
+
+      <p>
+        <small>Estado caché: {estadoCache}</small>
+      </p>
 
       {cargando && (
         <p role="status">Cargando héroes de la página {pagina}...</p>

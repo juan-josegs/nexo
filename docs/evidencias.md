@@ -172,10 +172,10 @@ Pendiente: Ninguno.
 
 ## Módulo 6 · Performance web
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/cacheCatalogo.ts` (`crearCacheCatalogo`) y `apps/web/components/FiltrosCatalogo.tsx` (`FiltrosCatalogo`, `obtenerCachePagina`, `manejarActualizar`, `probarDeduplicacionSimultanea`).
+Prueba o captura: Build de producción (`npm run build && npm start`) en `http://localhost:3000/catalogo`. En Network: 2 llamadas simultáneas a `obtener()` generan 1 única petición HTTP; lecturas subsecuentes de páginas ya visitadas resuelven desde memoria en < 1 ms (0 peticiones extra); pulsar «Actualizar» ejecuta `invalidar()` y dispara recarga limpia. Medición Lighthouse (3 corridas en mismas condiciones, móvil): Rendimiento 94, LCP 2,0 s, TBT 20 ms, CLS 0,143, FCP 0,8 s.
+Qué aprendí: A deduplicar promesas en vuelo y cachear lecturas públicas exitosas en memoria sin almacenar rechazos ni permitir que una petición invalidada en vuelo sobrescriba la caché nueva mediante control por generación, evitando además cachear rutas autenticadas.
+Pendiente: Ninguno.
 
 ## Módulo 6 · Desarrollo asistido por IA
 
