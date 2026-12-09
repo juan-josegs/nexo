@@ -135,12 +135,12 @@ Prueba o captura: Ejecutado `npm run build && npm run dev` en `apps/web`; verifi
 Qué aprendí: A mantener tokens Bearer exclusivamente en memoria de React sin persistencia insegura en `localStorage` o cookies, y a invalidar el estado de sesión ante `logout` (`204`) o errores de autorización (`401`).
 Pendiente: Implementar validación accesible de formularios y estados de error por campo (paso 20).
 
-## Módulo 5 · Formularios complejos
+## Módulo 5 · Formularios complejos (Paso 20)
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `apps/web/lib/formulario.ts` (`equipoSchema`, `leerFormulario`), `apps/web/components/PanelEquipo.tsx` (`PanelEquipo`)
+Prueba o captura: Ejecutado `npm run build` en `apps/web`; comprobado `equipoSchema` con recorte de `nombre` (3–60 caracteres), validación de `integrantes` (2 a 4 enteros positivos únicos) y `leerFormulario(FormData)`. Conectado a React Hook Form con `zodResolver(equipoSchema)` mostrando errores accesibles junto a cada campo y bloqueando el envío cuando `success` es falso.
+Qué aprendí: A compartir un mismo esquema Zod entre extracción de `FormData` y validación declarativa en cliente con React Hook Form y `@hookform/resolvers/zod`.
+Pendiente: Validación de respuestas externas con Zod y `interpretarEquipo` (paso 21).
 
 ## Módulo 5 · APIs type-safe
 

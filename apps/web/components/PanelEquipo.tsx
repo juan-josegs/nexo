@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { crearEquipo } from "../lib/servicios";
+import { crearEquipo } from "../lib/operaciones";
+import { equipoSchema, type EntradaEquipo } from "../lib/formulario";
 import { Pendiente } from "./Pendiente";
 
 type Props = {
@@ -20,95 +23,165 @@ type EquipoCreado = {
 export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
   const { sesion } = useSesion();
-  const [nombre, setNombre] = useState("");
-  const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [nuevoId, setNuevoId] = useState("");
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [equipoCreado, setEquipoCreado] = useState<EquipoCreado | null>(null);
 
-  async function enviarEquipo() {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<EntradaEquipo>({
+    resolver: zodResolver(equipoSchema),
+    defaultValues: {
+      nombre: "",
+      integrantes: ids,
+    },
+    mode: "onSubmit",
+  });
+
+  const integrantesActuales = watch("integrantes") ?? [];
+
+  useEffect(() => {
+    setValue("integrantes", ids, { shouldValidate: true });
+  }, [ids, setValue]);
+
+  function agregarIntegranteManual() {
+    const idNum = Number(nuevoId);
+    if (!Number.isInteger(idNum) || idNum <= 0) return;
+
+    if (
+      !integrantesActuales.includes(idNum) &&
+      integrantesActuales.length < 4
+    ) {
+      setValue("integrantes", [...integrantesActuales, idNum], {
+        shouldValidate: true,
+      });
+    }
+    setNuevoId("");
+  }
+
+  function quitarIntegrante(idQuitar: number) {
+    setValue(
+      "integrantes",
+      integrantesActuales.filter((id) => id !== idQuitar),
+      { shouldValidate: true },
+    );
+  }
+
+  async function onSubmit(data: EntradaEquipo) {
     if (!sesion?.token) {
-      setError("Debes iniciar sesión antes de guardar un equipo.");
+      setErrorServidor("Debes iniciar sesión antes de guardar un equipo.");
       return;
     }
 
-    const nombreLimpio = nombre.trim();
-    if (!nombreLimpio) {
-      setError("Escribe un nombre para el equipo.");
-      return;
-    }
-
-    setCargando(true);
-    setError(null);
+    setErrorServidor(null);
     setEquipoCreado(null);
 
     try {
-      const resultado = (await crearEquipo(sesion.token, {
-        nombre: nombreLimpio,
-        integrantes: ids,
-      })) as EquipoCreado;
+      const resultado = (await crearEquipo(sesion.token, data)) as EquipoCreado;
       setEquipoCreado(resultado);
     } catch (err) {
-      const mensaje =
-        err instanceof Error ? err.message : "No se pudo guardar el equipo.";
-      setError(mensaje);
-    } finally {
-      setCargando(false);
+      const apiErr = err as Error & { mensaje?: string };
+      setErrorServidor(
+        apiErr.mensaje ?? apiErr.message ?? "No se pudo guardar el equipo.",
+      );
     }
-  }
-
-  function manejarSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    void enviarEquipo();
   }
 
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">
-        Misión {misionId} · {ids.length} de 4 héroes
+        Misión {misionId} · {integrantesActuales.length} de 4 héroes
       </p>
 
-      <form onSubmit={manejarSubmit}>
-        <label htmlFor="nombre-equipo">Nombre del equipo</label>
-        <input
-          id="nombre-equipo"
-          type="text"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder="Escuadrón Alfa..."
-          disabled={cargando}
-        />
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <div>
+          <label htmlFor="nombre-equipo">Nombre del equipo</label>
+          <input
+            id="nombre-equipo"
+            type="text"
+            placeholder="Escuadrón Alfa..."
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.nombre)}
+            {...register("nombre")}
+          />
+          {errors.nombre && <p role="alert">{errors.nombre.message}</p>}
+        </div>
 
-        {!sesion ? (
+        <div>
+          <label htmlFor="nuevo-integrante">Integrantes (2 a 4 héroes)</label>
+          <div>
+            <input
+              id="nuevo-integrante"
+              type="number"
+              min={1}
+              value={nuevoId}
+              onChange={(e) => setNuevoId(e.target.value)}
+              placeholder="ID de héroe..."
+              disabled={isSubmitting || integrantesActuales.length >= 4}
+            />
+            <button
+              type="button"
+              onClick={agregarIntegranteManual}
+              disabled={isSubmitting || integrantesActuales.length >= 4}
+            >
+              Añadir ID
+            </button>
+          </div>
+
+          <ul>
+            {integrantesActuales.map((idHeroe, indice) => (
+              <li key={`${idHeroe}-${indice}`}>
+                <input
+                  type="hidden"
+                  value={idHeroe}
+                  {...register(`integrantes.${indice}`, {
+                    valueAsNumber: true,
+                  })}
+                />
+                <span>Héroe #{idHeroe}</span>
+                <button
+                  type="button"
+                  onClick={() => quitarIntegrante(idHeroe)}
+                  disabled={isSubmitting}
+                >
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {errors.integrantes && (
+            <p role="alert">
+              {errors.integrantes.message ?? errors.integrantes.root?.message}
+            </p>
+          )}
+        </div>
+
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Guardando equipo..." : "Guardar equipo"}
+        </button>
+
+        {!sesion && (
           <p>
-            <Link href="/ingresar">Inicia sesión</Link> para guardar el equipo
-            en la API.
+            <Link href="/ingresar">Inicia sesión</Link> para guardar en la API.
           </p>
-        ) : (
-          <button type="submit" disabled={cargando}>
-            {cargando ? "Guardando equipo..." : "Guardar equipo"}
-          </button>
         )}
       </form>
 
-      {cargando && <p role="status">Enviando equipo al servidor...</p>}
-
-      {error && (
+      {errorServidor && (
         <div role="alert">
-          <p>Error: {error}</p>
-          <button
-            type="button"
-            onClick={() => void enviarEquipo()}
-            disabled={cargando}
-          >
-            Reintentar
-          </button>
+          <p>Error: {errorServidor}</p>
         </div>
       )}
 
       {equipoCreado && (
         <div role="status">
           <p>
-            Equipo guardado: <strong>{equipoCreado.nombre ?? nombre}</strong>
+            Equipo guardado: <strong>{equipoCreado.nombre}</strong>
             {typeof equipoCreado.id === "number"
               ? ` (ID #${equipoCreado.id})`
               : ""}
@@ -116,17 +189,11 @@ export function PanelEquipo({ misionId }: Props) {
         </div>
       )}
 
-      <Pendiente pasos={[10, 6]} titulo="Puestos del escuadrón">
-        Muestra los cuatro puestos con los héroes de ids y un botón para retirar
-        cada uno. El reducer del paso 10 impide repetidos y un quinto
-        integrante.
-      </Pendiente>
-      <Pendiente pasos={[5, 20]} titulo="Presupuesto, potencia y requisitos">
+      <Pendiente pasos={[5]} titulo="Presupuesto, potencia y requisitos">
         Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos
-        con la misión. El nombre del equipo y los integrantes se validan con el
-        formulario del paso 20.
+        con la misión.
       </Pendiente>
-      <Pendiente pasos={[18, 21, 22]} titulo="Asignar a la misión">
+      <Pendiente pasos={[21, 22]} titulo="Validación de respuesta y asignación">
         Valida la respuesta con interpretarEquipo (paso 21) y asigna el equipo a
         la misión con asignarEquipo por GraphQL (paso 22) o con crearAsignacion.
       </Pendiente>
