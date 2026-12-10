@@ -26,12 +26,23 @@ type HeroeConArte = Heroe & {
   };
 };
 
+type MisionApi = {
+  id: number;
+  nombre: string;
+  descripcion?: string;
+  riesgo?: string;
+  presupuesto?: number;
+  objetivo?: number;
+  rolesRequeridos?: string[];
+};
+
 type Props = {
   misionId: number;
   heroes: HeroeConArte[];
+  misionInicial?: MisionApi;
 };
 
-export function PanelEquipo({ misionId, heroes }: Props) {
+export function PanelEquipo({ misionId, heroes, misionInicial }: Props) {
   const { ids, despachar } = useEquipo();
   const { sesion } = useSesion();
   const [nuevoId, setNuevoId] = useState("");
@@ -204,9 +215,13 @@ export function PanelEquipo({ misionId, heroes }: Props) {
     }
   }
 
-  const presupuestoMax = 100 + (misionId - 1) * 5;
-  const potenciaMin = 180 + (misionId - 1) * 15;
+  const presupuestoMax = misionInicial?.presupuesto ?? 100 + (misionId - 1) * 5;
+  const potenciaMin = misionInicial?.objetivo ?? 180 + (misionId - 1) * 15;
+  const rolesRequeridos = misionInicial?.rolesRequeridos ?? [];
   const excedido = resumen.coste > presupuestoMax;
+  const cumpleRoles = rolesRequeridos.every((rol) =>
+    resumen.roles.includes(rol),
+  );
 
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
@@ -232,6 +247,38 @@ export function PanelEquipo({ misionId, heroes }: Props) {
             <p style={{ fontSize: "13px", color: "#b9ccc4", margin: 0 }}>
               Lugar: {mision.lugar.nombre}
             </p>
+            {misionInicial?.descripcion && (
+              <p
+                style={{
+                  fontSize: "13px",
+                  color: "#d6e1d8",
+                  margin: "8px 0 12px",
+                }}
+              >
+                {misionInicial.descripcion}
+              </p>
+            )}
+            <div
+              style={{
+                padding: "12px",
+                borderRadius: "8px",
+                background: "#1c302b",
+                border: "1px solid #384c43",
+                fontSize: "12px",
+                color: "#d6e1d8",
+                lineHeight: 1.6,
+                marginTop: "10px",
+              }}
+            >
+              <div>
+                2–4 héroes · Máx. {presupuestoMax} cr. · Mín. {potenciaMin} pts
+              </div>
+              {rolesRequeridos.length > 0 && (
+                <div>
+                  <strong>Roles:</strong> {rolesRequeridos.join(" + ")}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </section>
@@ -261,7 +308,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
 
       <div
         className="subtitulo-equipo"
-        style={{ display: "flex", alignItems: "center", marginBottom: "12px" }}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          marginBottom: "12px",
+        }}
       >
         <span>Tu formación {integrantesActuales.length}/4</span>
         {integrantesActuales.length > 0 && (
@@ -491,7 +542,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         >
           Potencia: <strong>{resumen.potencia}</strong> / {potenciaMin}
         </li>
-        <li className={resumen.roles.length > 0 ? "cumplido" : "pendiente"}>
+        <li
+          className={
+            resumen.roles.length > 0 && cumpleRoles ? "cumplido" : "pendiente"
+          }
+        >
           Roles:{" "}
           {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
         </li>
