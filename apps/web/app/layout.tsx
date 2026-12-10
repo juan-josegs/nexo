@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import "./nexo-ref.css";
 import { Cabecera } from "../components/Cabecera";
 import { Proveedores } from "../components/Proveedores";
 

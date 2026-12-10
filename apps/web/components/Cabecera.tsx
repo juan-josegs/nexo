@@ -46,29 +46,34 @@ export function Cabecera() {
   }
 
   return (
-    <header className="cabecera-app">
+    <header>
       <Link href="/" className="marca">
-        NEXO
+        NEXO<span>OPERATIONS NETWORK</span>
       </Link>
       <nav aria-label="Principal">
         {enlaces.map((enlace) => (
           <Link
             key={enlace.href}
             href={enlace.href}
+            className={ruta === enlace.href ? "nav-activa" : ""}
             aria-current={actual(enlace.href)}
           >
             {enlace.texto}
           </Link>
         ))}
         {sesion?.usuario.rol === "coordinador" && (
-          <Link href="/coordinacion" aria-current={actual("/coordinacion")}>
+          <Link
+            href="/coordinacion"
+            className={ruta === "/coordinacion" ? "nav-activa" : ""}
+            aria-current={actual("/coordinacion")}
+          >
             Coordinación
           </Link>
         )}
       </nav>
       {sesion ? (
         <div className="sesion-app">
-          <span>{sesion.usuario.usuario}</span>
+          <span className="estado">{sesion.usuario.usuario}</span>
           <button
             type="button"
             className="boton-primario"
