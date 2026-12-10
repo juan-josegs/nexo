@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,9 +19,16 @@ import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
+type HeroeConArte = Heroe & {
+  arte?: {
+    columna?: number;
+    fila?: number;
+  };
+};
+
 type Props = {
   misionId: number;
-  heroes: Heroe[];
+  heroes: HeroeConArte[];
 };
 
 export function PanelEquipo({ misionId, heroes }: Props) {
@@ -197,10 +204,14 @@ export function PanelEquipo({ misionId, heroes }: Props) {
     }
   }
 
+  const presupuestoMax = 100 + (misionId - 1) * 5;
+  const potenciaMin = 180 + (misionId - 1) * 15;
+  const excedido = resumen.coste > presupuestoMax;
+
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">
-        Misión {misionId} · {integrantesActuales.length} de 4 héroes
+        PLANIFICADOR DE MISIÓN · {integrantesActuales.length} de 4 héroes
       </p>
 
       <section aria-label="Detalle de misión GraphQL">
@@ -216,21 +227,131 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         )}
 
         {mision && !cargandoMision && (
-          <div>
-            <h2>{mision.nombre}</h2>
-            <p>Lugar: {mision.lugar.nombre}</p>
-            <ul>
-              {mision.heroes.map((h) => (
-                <li key={h.id}>
-                  {h.nombre} ({h.rol})
-                </li>
-              ))}
-            </ul>
+          <div style={{ marginBottom: "18px" }}>
+            <h2 style={{ margin: "6px 0" }}>{mision.nombre}</h2>
+            <p style={{ fontSize: "13px", color: "#b9ccc4", margin: 0 }}>
+              Lugar: {mision.lugar.nombre}
+            </p>
           </div>
         )}
       </section>
 
+      <div className={`indicador ${excedido ? "excedido" : ""}`}>
+        <div>
+          <span>Presupuesto</span>
+          <strong>
+            {resumen.coste} <small>/ {presupuestoMax} cr.</small>
+          </strong>
+        </div>
+        <progress max={presupuestoMax} value={resumen.coste} />
+      </div>
+
+      <div className="indicador">
+        <div>
+          <span>Potencia total</span>
+          <strong>
+            {resumen.potencia} <small>/ {potenciaMin} mín.</small>
+          </strong>
+        </div>
+        <progress
+          max={potenciaMin}
+          value={Math.min(resumen.potencia, potenciaMin)}
+        />
+      </div>
+
+      <div
+        className="subtitulo-equipo"
+        style={{ display: "flex", alignItems: "center", marginBottom: "12px" }}
+      >
+        <span>Tu formación {integrantesActuales.length}/4</span>
+        {integrantesActuales.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              despachar({ tipo: "vaciar" });
+              setValue("integrantes", [], { shouldValidate: true });
+            }}
+          >
+            Vaciar
+          </button>
+        )}
+      </div>
+
+      <div className="puestos">
+        {[0, 1, 2, 3].map((slotIndex) => {
+          const idHeroe = integrantesActuales[slotIndex];
+          const heroe = heroes.find((h) => h.id === idHeroe);
+
+          if (!idHeroe) {
+            return (
+              <div
+                key={`slot-${slotIndex}`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginBottom: "8px",
+                }}
+              >
+                <span className="plaza-vacia">+</span>
+                <span>Recluta un agente</span>
+              </div>
+            );
+          }
+
+          const col = heroe?.arte?.columna ?? (idHeroe - 1) % 6;
+          const fila = heroe?.arte?.fila ?? Math.floor((idHeroe - 1) / 6);
+
+          return (
+            <div
+              key={`${idHeroe}-${slotIndex}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "8px",
+              }}
+            >
+              <div
+                style={{ display: "flex", alignItems: "center", gap: "12px" }}
+              >
+                <div
+                  className="retrato mini"
+                  style={{ "--col": col, "--fila": fila } as CSSProperties}
+                />
+                <div className="miembro">
+                  <strong>{heroe ? heroe.nombre : `Héroe #${idHeroe}`}</strong>
+                  <small>
+                    {heroe
+                      ? `${heroe.rol} · ${heroe.coste} cr.`
+                      : `ID #${idHeroe}`}
+                  </small>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => quitarIntegrante(idHeroe)}
+                disabled={isSubmitting}
+                aria-label={`Quitar ${heroe?.nombre ?? `Héroe #${idHeroe}`}`}
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        {integrantesActuales.map((idHeroe, indice) => (
+          <input
+            key={`hidden-${idHeroe}-${indice}`}
+            type="hidden"
+            value={idHeroe}
+            {...register(`integrantes.${indice}`, {
+              valueAsNumber: true,
+            })}
+          />
+        ))}
+
         <div>
           <label htmlFor="nombre-equipo">Nombre del equipo</label>
           <input
@@ -287,28 +408,6 @@ export function PanelEquipo({ misionId, heroes }: Props) {
             </button>
           </div>
 
-          <ul>
-            {integrantesActuales.map((idHeroe, indice) => (
-              <li key={`${idHeroe}-${indice}`}>
-                <input
-                  type="hidden"
-                  value={idHeroe}
-                  {...register(`integrantes.${indice}`, {
-                    valueAsNumber: true,
-                  })}
-                />
-                <span>Héroe #{idHeroe}</span>
-                <button
-                  type="button"
-                  onClick={() => quitarIntegrante(idHeroe)}
-                  disabled={isSubmitting}
-                >
-                  Quitar
-                </button>
-              </li>
-            ))}
-          </ul>
-
           {errors.integrantes && (
             <p role="alert">
               {errors.integrantes.message ?? errors.integrantes.root?.message}
@@ -316,7 +415,11 @@ export function PanelEquipo({ misionId, heroes }: Props) {
           )}
         </div>
 
-        <button type="submit" disabled={isSubmitting}>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          style={{ width: "100%", marginTop: "12px" }}
+        >
           {isSubmitting ? "Guardando equipo..." : "Guardar equipo"}
         </button>
 
@@ -370,17 +473,29 @@ export function PanelEquipo({ misionId, heroes }: Props) {
         </p>
       )}
 
-      <section aria-label="Presupuesto, potencia y roles">
-        <h3>Presupuesto, potencia y roles</h3>
-        <p>
-          Coste: <strong>{resumen.coste}</strong> · Potencia:{" "}
-          <strong>{resumen.potencia}</strong>
-        </p>
-        <p>
+      <ul className="comprobaciones" aria-label="Presupuesto, potencia y roles">
+        <li
+          className={
+            integrantesActuales.length >= 2 && integrantesActuales.length <= 4
+              ? "cumplido"
+              : "pendiente"
+          }
+        >
+          Integrantes: {integrantesActuales.length} de 2–4
+        </li>
+        <li className={!excedido ? "cumplido" : "pendiente"}>
+          Coste: <strong>{resumen.coste}</strong> / {presupuestoMax}
+        </li>
+        <li
+          className={resumen.potencia >= potenciaMin ? "cumplido" : "pendiente"}
+        >
+          Potencia: <strong>{resumen.potencia}</strong> / {potenciaMin}
+        </li>
+        <li className={resumen.roles.length > 0 ? "cumplido" : "pendiente"}>
           Roles:{" "}
           {resumen.roles.length > 0 ? resumen.roles.join(", ") : "Ninguno"}
-        </p>
-      </section>
+        </li>
+      </ul>
     </aside>
   );
 }
