@@ -1,6 +1,8 @@
 import { cargarCatalogoServidor } from "../lib/catalogoServidor";
 import { ListaMisiones, type MisionCampana } from "../components/ListaMisiones";
 
+export const dynamic = "force-dynamic";
+
 const API_NEXO =
   process.env.NEXT_PUBLIC_NEXO_API ??
   "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
