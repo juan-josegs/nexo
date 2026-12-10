@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Heroe } from "../../../../../packages/dominio/tipos";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
+import { PodioCuartel } from "../../../components/PodioCuartel";
 import { cargarCatalogoServidor } from "../../../lib/catalogoServidor";
 
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
 type Mision = {
   id: number;
   nombre: string;
-  objetivo: string;
+  objetivo?: string;
   riesgo?: string;
 };
 
@@ -32,6 +33,12 @@ export default async function Formacion({ params }: Props) {
   const misiones = Array.isArray(datos.misiones) ? datos.misiones : [];
   const misionActual = misiones.find((m) => m.id === misionId);
 
+  const descripcionMision =
+    typeof misionActual?.objetivo === "string" &&
+    Number.isNaN(Number(misionActual.objetivo))
+      ? misionActual.objetivo
+      : "Recluta tus unidades. Equilibra los roles. Prepara la operación.";
+
   return (
     <main className="pagina tema-formacion vista-formacion">
       <Link href="/">← Volver a la campaña</Link>
@@ -40,41 +47,12 @@ export default async function Formacion({ params }: Props) {
       </p>
       <h1>{misionActual ? misionActual.nombre : `Formación · misión ${id}`}</h1>
       <p style={{ color: "#b9ccc4", marginBottom: "24px" }}>
-        {misionActual?.objetivo ??
-          "Recluta tus unidades. Equilibra los roles. Prepara la operación."}
+        {descripcionMision}
       </p>
 
-      <section
-        style={{
-          position: "relative",
-          minHeight: "240px",
-          borderRadius: "14px",
-          overflow: "hidden",
-          marginBottom: "32px",
-          border: "1px solid #2b4040",
-          background:
-            "linear-gradient(0deg, #0b1617dc, #10252355 70%), url(/imagenes/ciudad-misiones.png) center 50% / cover",
-          padding: "20px 24px",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            fontSize: "11px",
-            letterSpacing: "1.5px",
-            color: "#d6e1d8",
-          }}
-        >
-          <span>CUARTEL DE OPERACIONES</span>
-          <span>{misionActual?.riesgo ?? "Riesgo moderado"}</span>
-        </div>
-      </section>
+      <PodioCuartel heroes={heroes} riesgo={misionActual?.riesgo} />
 
-      <div className="dos-columnas">
+      <div id="heroes" className="dos-columnas operaciones">
         <section aria-label="Héroes disponibles">
           <FiltrosCatalogo heroes={heroes} />
         </section>
