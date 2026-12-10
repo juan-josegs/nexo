@@ -1,32 +1,72 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSesion } from "../../context/sesion";
 
 const API_NEXO =
   process.env.NEXT_PUBLIC_NEXO_API ??
   "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
 
+type Lugar = {
+  id: number;
+  nombre: string;
+};
+
 type MisionCreada = {
   id: number;
   nombre: string;
-  lugar?: string;
+  lugarId?: number;
   presupuesto: number;
   objetivo: number;
   rolesRequeridos: string[];
 };
 
+const LUGARES_POR_DEFECTO: Lugar[] = [
+  { id: 1, nombre: "Puerto Cristal" },
+  { id: 2, nombre: "Bosque Vertical" },
+  { id: 3, nombre: "Distrito Orbital" },
+];
+
 export default function Coordinacion() {
+  const router = useRouter();
   const { sesion, limpiarSesion } = useSesion();
   const [nombre, setNombre] = useState("");
-  const [lugar, setLugar] = useState("");
+  const [lugares, setLugares] = useState<Lugar[]>(LUGARES_POR_DEFECTO);
+  const [lugarId, setLugarId] = useState<number>(1);
   const [presupuesto, setPresupuesto] = useState(100);
   const [objetivo, setObjetivo] = useState(120);
   const [rolesTexto, setRolesTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creada, setCreada] = useState<MisionCreada | null>(null);
+
+  useEffect(() => {
+    let activo = true;
+    async function cargarLugares() {
+      try {
+        const res = await fetch(`${API_NEXO}/lugares`);
+        if (!res.ok) return;
+        const datos = await res.json();
+        const lista = Array.isArray(datos?.results)
+          ? datos.results
+          : Array.isArray(datos)
+            ? datos
+            : [];
+        if (activo && lista.length > 0) {
+          setLugares(lista);
+          setLugarId(lista[0].id);
+        }
+      } catch {
+        // Conserva LUGARES_POR_DEFECTO si falla la consulta
+      }
+    }
+    void cargarLugares();
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   if (!sesion) {
     return (
@@ -95,7 +135,7 @@ export default function Coordinacion() {
         },
         body: JSON.stringify({
           nombre: nombre.trim(),
-          lugar: lugar.trim(),
+          lugarId: Number(lugarId),
           presupuesto: Number(presupuesto),
           objetivo: Number(objetivo),
           rolesRequeridos: rolesLimpios,
@@ -119,17 +159,21 @@ export default function Coordinacion() {
 
       if (!respuesta.ok) {
         const detalle =
-          typeof cuerpo?.error === "string"
-            ? cuerpo.error
-            : `Error HTTP ${respuesta.status} al publicar la misión.`;
+          typeof cuerpo?.mensaje === "string"
+            ? cuerpo.mensaje
+            : typeof cuerpo?.error === "string"
+              ? cuerpo.error
+              : typeof cuerpo?.detail === "string"
+                ? cuerpo.detail
+                : `Error HTTP ${respuesta.status} al publicar la misión.`;
         setError(detalle);
         return;
       }
 
       setCreada(cuerpo as MisionCreada);
       setNombre("");
-      setLugar("");
       setRolesTexto("");
+      router.refresh();
     } catch {
       setError("Error de red al conectar con la central.");
     } finally {
@@ -158,15 +202,18 @@ export default function Coordinacion() {
 
         <div>
           <label htmlFor="mision-lugar">Lugar o sector</label>
-          <input
+          <select
             id="mision-lugar"
-            type="text"
             required
-            minLength={2}
-            maxLength={80}
-            value={lugar}
-            onChange={(e) => setLugar(e.target.value)}
-          />
+            value={lugarId}
+            onChange={(e) => setLugarId(Number(e.target.value))}
+          >
+            {lugares.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.id} · {item.nombre}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div>
@@ -230,6 +277,9 @@ export default function Coordinacion() {
           <p>
             Presupuesto: {creada.presupuesto} · Objetivo: {creada.objetivo}
           </p>
+          <Link href={`/formacion/${creada.id}`} className="boton-primario">
+            Formar equipo para esta misión ↗
+          </Link>
         </section>
       )}
     </main>
