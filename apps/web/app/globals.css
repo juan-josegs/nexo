@@ -4,6 +4,7 @@
 @import "../../../packages/estilos/escalas.css";
 @import "../../../packages/estilos/semanticos.css";
 @import "../../../packages/estilos/base.css";
+@import "./nexo-ref.css";
 
 :root {
   /* next/font crea --fuente-dm-sans y --fuente-space-grotesk en <html> */
